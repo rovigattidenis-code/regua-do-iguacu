@@ -185,7 +185,7 @@
   // ---------- Painel do dia: clima de Foz e sugestao ----------
   const URL_CLIMA = "https://api.open-meteo.com/v1/forecast?latitude=-25.6953&longitude=-54.4367" +
     "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index,cloud_cover,relative_humidity_2m,wind_speed_10m,surface_pressure" +
-    "&daily=sunrise,sunset,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=2";
+    "&daily=sunrise,sunset,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=7";
   const ehRaio = (x) => x.cod >= 95;
   const ehChuvoso = (x) => x.chuva >= 50 || x.cod >= 61;
 
@@ -332,6 +332,108 @@
     return t("proj.estavel");
   }
 
+  // ---------- Planejador de visita ----------
+  // Junta rio, previsao e atracoes numa recomendacao por lado do parque, sempre dizendo de onde vem cada motivo.
+  // Fontes: "ana" (medicao), "previsao" (Open-Meteo), "estimativa" (calculo pela vazao), "parque" (informacao
+  // registrada manualmente) e "relato" (ocorrencia enviada por guias).
+  const NIVEIS = ["boa", "atencao", "consulte"];
+  const HORIZONTE_RIO_DIAS = 2;
+  const SITES_OFICIAIS = {
+    BR: { nome: "cataratasdoiguacu.com.br", url: "https://cataratasdoiguacu.com.br/" },
+    AR: { nome: "iguazuargentina.com", url: "https://iguazuargentina.com/" },
+  };
+  const pior = (a, b) => (NIVEIS.indexOf(a) >= NIVEIS.indexOf(b) ? a : b);
+  const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 864e5);
+
+  // Dias que o planejador oferece: de hoje ate o fim da previsao.
+  function datasPlanejador(om, hoje) {
+    return ((om && om.daily && om.daily.time) || []).filter((d) => d >= hoje);
+  }
+
+  function climaDoDia(r) {
+    if (!r || !r.todas.length) return [{ nivel: "boa", fonte: "previsao", texto: t("plan.climaSem") }];
+    const motivos = [];
+    const naVisita = r.todas.filter((x) => x.h >= 8 && x.h <= 17);
+    const raios = janela(naVisita, ehRaio);
+    if (raios) motivos.push({ nivel: "consulte", fonte: "previsao", texto: t("plan.raios", { ini: hh(raios.ini), fim: hh(raios.fim) }) });
+    const manha = naVisita.some((x) => x.h <= 12 && ehChuvoso(x));
+    const tarde = naVisita.some((x) => x.h >= 13 && ehChuvoso(x));
+    if ((manha && tarde) || (r.chuvaDia != null && r.chuvaDia >= 20))
+      motivos.push({ nivel: "atencao", fonte: "previsao", texto: t("plan.chuvaForte") });
+    else if (manha || tarde) motivos.push({ nivel: "boa", fonte: "previsao", texto: t(manha ? "plan.chuvaManha" : "plan.chuvaTarde") });
+    else if (!raios) motivos.push({ nivel: "boa", fonte: "previsao", texto: t("plan.firme") });
+    if (r.sensMax >= 32) motivos.push({ nivel: "boa", fonte: "previsao", texto: t("plan.calor", { v: Math.round(r.sensMax) + " °C" }) });
+    return motivos;
+  }
+
+  // Melhor horario do dia, pela previsao.
+  function dicaHorario(r) {
+    if (!r || !r.todas.length) return null;
+    if (r.arcoIris) return t("plan.dicaArco", { ini: hh(r.arcoIris.ini), fim: hh(r.arcoIris.fim) });
+    const j = r.raios || r.chuva;
+    if (j && j.ini >= 12) return t("plan.dicaCedo", { h: hh(j.ini) });
+    if (j && j.fim <= 13) return t("plan.dicaTarde", { h: hh(j.fim) });
+    return null;
+  }
+
+  function atracoesDoLado(lado, v, ritmo, relatos, agoraMs, fonteRio) {
+    const lista = ATRACOES.filter((a) => a.lado === lado);
+    const motivos = [];
+    let fora = 0;
+    const ok = [];
+    lista.forEach((a) => {
+      const e = estadoAtracao(a, v, ritmo, relatos, agoraMs);
+      const nome = t("atr." + a.id + ".nome");
+      if (e.chave === "fechado") {
+        fora++;
+        motivos.push({ nivel: "atencao", fonte: e.relatado ? "relato" : "parque", texto: t("plan.atrFechada", { nome }) });
+      } else if (e.chave === "acima") {
+        fora++;
+        motivos.push({ nivel: "atencao", fonte: fonteRio, texto: t("plan.atrAcima", { nome, lim: num(a.limite) }) });
+      } else if (e.chave === "atencao") {
+        motivos.push({ nivel: "atencao", fonte: e.relatado ? "relato" : fonteRio, texto: t("plan.atrPerto", { nome, lim: num(a.limite) }) });
+      } else ok.push(nome);
+    });
+    if (ok.length) motivos.push({ nivel: "boa", fonte: fonteRio, texto: t("plan.atrOk", { nomes: ok.join(", ") }) });
+    // Tudo fechado ou acima do limite neste lado: vale confirmar antes de sair.
+    if (lista.length && fora === lista.length) motivos.unshift({ nivel: "consulte", fonte: fonteRio, texto: t("plan.ladoTodo") });
+    return motivos;
+  }
+
+  // d: vazao.json; om: resposta do Open-Meteo; data e hoje: "AAAA-MM-DD"; horaAtual: hora local de agora.
+  function planejarVisita(d, om, data, hoje, horaAtual, agoraMs, relatos) {
+    const n = diasEntre(hoje, data);
+    const ritmo = ritmo24h(d);
+    const atrasado = dadoAtrasado(atrasoMin(d.medicao, agoraMs));
+    const confianca = n === 0 ? "medida" : n <= HORIZONTE_RIO_DIAS ? "tendencia" : "incerta";
+    const vEst = n === 0 ? d.vazao_m3s : Math.max(0, Math.round(d.vazao_m3s + (ritmo || 0) * Math.min(n, HORIZONTE_RIO_DIAS)));
+    // A situacao das atracoes e sempre calculada pela vazao, nunca informada pelo parque.
+    const fonteRio = "estimativa";
+
+    const rio = [];
+    if (atrasado) rio.push({ nivel: "consulte", fonte: "ana", texto: t("plan.atrasado") });
+    if (n === 0) rio.push({ nivel: "boa", fonte: "ana", texto: t("plan.rioAgora", { v: num(d.vazao_m3s), tend: fraseTendencia(d) }) });
+    else if (confianca === "tendencia") rio.push({ nivel: "boa", fonte: "estimativa", texto: t("plan.rioTend", { v: num(vEst) }) });
+    else rio.push({ nivel: "boa", fonte: "estimativa", texto: t("plan.rioIncerto", { v: num(d.vazao_m3s) }) });
+    const chuvaAcima = d.montante && d.montante.chuva_24h_mm;
+    if (n >= 1 && chuvaAcima != null && chuvaAcima >= 20)
+      rio.push({ nivel: "atencao", fonte: "estimativa", texto: t("plan.montante", { v: num(chuvaAcima, 1) }) });
+
+    const temClima = om && om.hourly && (om.daily.time || []).includes(data);
+    const r = temClima ? resumoClima(om, data, n === 0 ? horaAtual : -99) : null;
+    const clima = climaDoDia(r);
+    // Relatos valem por poucas horas: so entram no plano de hoje.
+    const relatosDia = n === 0 ? relatos || [] : [];
+
+    const lados = {};
+    ["BR", "AR"].forEach((lado) => {
+      const motivos = atracoesDoLado(lado, vEst, ritmo, relatosDia, agoraMs, fonteRio);
+      const nivel = [...rio, ...clima, ...motivos].reduce((m, x) => pior(m, x.nivel), "boa");
+      lados[lado] = { nivel, rotulo: t("plan.nivel." + nivel), motivos, site: SITES_OFICIAIS[lado] };
+    });
+    return { data, n, confianca, vEst, rio, clima, dica: dicaHorario(r), lados };
+  }
+
   function lerCSV(texto) {
     const linhas = [];
     let linha = [], campo = "", aspas = false;
@@ -398,5 +500,6 @@
     estadoAtracao, projecao, lerCSV, lerRelatos, textoCompartilhar, linkWhatsApp, textoMarca, linkInscricao,
     URL_CLIMA, resumoClima, sugestaoDia, nivelUV, faseLua, textoMontante, previsaoCurta, mensagemTuristas,
     misturaAgua, aguaCritica, reguaMax, marcasRegua, linhasGrafico, PERIODOS, nomePeriodo, tituloPeriodo,
+    planejarVisita, datasPlanejador, SITES_OFICIAIS,
   };
 });

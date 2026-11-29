@@ -14,12 +14,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Régua do Iguaçu">
 <meta property="og:title" content="Régua do Iguaçu">
-<meta property="og:description" content="Vazão do Rio Iguaçu nas Cataratas, comparada com os limites de cada atração. Versão de teste.">
+<meta property="og:description" content="Vazão do Rio Iguaçu ao vivo, previsão do tempo e situação de cada atração. Toque para abrir.">
 <meta property="og:url" content="https://rovigattidenis-code.github.io/regua-do-iguacu/">
-<meta property="og:image" content="https://rovigattidenis-code.github.io/regua-do-iguacu/og.png">
+<meta property="og:image" content="https://rovigattidenis-code.github.io/regua-do-iguacu/og-cataratas.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logo da Régua do Iguaçu: uma régua de rio com água até a metade">
+<meta property="og:image:alt" content="Régua do rio na frente das Cataratas do Iguaçu, com um tucano, e o convite: toque para ver ao vivo">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Contagem anonima de visitas, sem cookies: painel em regua-iguacu.goatcounter.com -->
 <script data-goatcounter="https://regua-iguacu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -221,6 +221,42 @@
   .pd-cabeca { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
   .pd-cabeca h2 { font-size: 1.75rem; text-transform: capitalize; }
   .pd-rotulo { font-size: .875rem; color: var(--tinta-2); }
+  /* Compartilhar no topo da pagina */
+  .acoes-compartilhar { margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .link-card { background: none; border: 0; padding: 4px 0; color: var(--tinta-2); text-decoration: underline; font: inherit; font-size: .875rem; cursor: pointer; }
+  #pd-card-msg { margin: 4px 0 0; }
+  /* Planejador de visita: titulo em faixa amarela para chamar atencao */
+  .plan-titulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: var(--alerta);
+    color: var(--alerta-tinta);
+    font: 700 2.375rem/1.05 "Barlow Condensed", Barlow, sans-serif;
+    box-shadow: 0 6px 18px rgba(241, 194, 50, .25);
+  }
+  .plan-titulo svg { flex: none; }
+  @media (max-width: 480px) { .plan-titulo { font-size: 2rem; padding: 12px 16px; } }
+  .plan-resumo { display: grid; gap: 8px; margin: 14px 0; }
+  .plan-resumo p { margin: 0; }
+  .plan-lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .plan-lado { border: 1px solid var(--linha); border-radius: 12px; padding: 16px; min-width: 0; }
+  .plan-lado h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font: 600 1.375rem/1.1 "Barlow Condensed", Barlow, sans-serif; }
+  .plan-lado h3 svg { width: 28px; height: 20px; flex: none; }
+  .plan-nivel { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 1.0625rem; }
+  .plan-nivel.boa { background: var(--agua-baixa); color: #fff; }
+  .plan-nivel.atencao { background: var(--alerta); color: var(--alerta-tinta); }
+  .plan-nivel.consulte { background: var(--critico); color: var(--critico-tinta); }
+  .plan-motivos { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .plan-motivos li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid var(--linha); }
+  .plan-motivos li.atencao { border-left-color: var(--alerta); }
+  .plan-motivos li.consulte { border-left-color: var(--critico); }
+  .plan-fonte { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-2); }
+  .plan-fonte.estimativa { color: var(--agua); font-weight: 700; }
+  .plan-site { display: inline-block; margin-top: 14px; font-weight: 600; color: var(--tinta); }
   .pd-hora { font-size: .875rem; color: var(--tinta-2); }
   .pd-sugestao { padding: 14px 16px; background: var(--alerta); color: var(--alerta-tinta); border-radius: 10px; }
   .pd-sugestao .pd-rotulo { color: var(--alerta-tinta); opacity: .85; }
@@ -567,6 +603,11 @@
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 19 18H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 7.5v5M10 14.5v1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span id="aviso-texto"></span>
       </p>
+      <div class="pd-acoes acoes-compartilhar">
+      <button type="button" class="atalho pd-card" id="pd-card"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i18n="card.botao"></span></button>
+      </div>
+      <button type="button" class="link-card" id="baixar-card" data-i18n="card.baixar"></button>
+      <p class="pd-sub" id="pd-card-msg" role="status" hidden></p>
       <a class="registrar" id="link-registrar" href="#ocorrencias" data-i18n="link.registrar" hidden>Registrar ocorrência</a>
     </div>
     <div class="coluna-regua">
@@ -580,6 +621,50 @@
       </a>
     </div>
   </div>
+
+  <section aria-labelledby="titulo-grafico">
+    <h2 id="titulo-grafico"></h2>
+    <div class="periodos" role="group" id="periodos" data-i18n-aria="graf.periodo">
+      <button type="button" class="periodo" data-horas="24"></button>
+      <button type="button" class="periodo" data-horas="48"></button>
+      <button type="button" class="periodo" data-horas="168"></button>
+      <button type="button" class="periodo" data-horas="360"></button>
+      <button type="button" class="periodo" data-horas="720"></button>
+    </div>
+    <p class="apoio-grafico" id="apoio-grafico"></p>
+    <div class="grafico" id="grafico">
+      <svg id="grafico-svg" tabindex="0" role="img"></svg>
+      <div class="dica" id="dica" hidden></div>
+    </div>
+
+    <dl class="numeros">
+      <div><dt data-i18n="num.litros"></dt><dd id="n-litros"></dd></div>
+      <div><dt data-i18n="num.piscinas"></dt><dd id="n-piscinas"></dd></div>
+      <div><dt data-i18n="num.velocidade"></dt><dd id="n-taxa"></dd></div>
+      <div><dt data-i18n="num.cota"></dt><dd id="n-cota"></dd></div>
+      <div><dt data-i18n="num.qualidade"></dt><dd id="n-qualidade"></dd></div>
+    </dl>
+
+    <details>
+      <summary data-i18n="tabela.ver"></summary>
+      <div class="rolagem">
+        <table>
+          <caption data-i18n="tabela.caption"></caption>
+          <thead><tr><th scope="col" data-i18n="tabela.leitura"></th><th scope="col" data-i18n="tabela.vazao"></th></tr></thead>
+          <tbody id="tabela"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="planejador" id="planejador" aria-labelledby="titulo-plan">
+    <h2 class="plan-titulo"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 15.2l2.2 2.2 4.6-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="titulo-plan" data-i18n="plan.titulo"></span></h2>
+    <p class="apoio-grafico" data-i18n="plan.apoio"></p>
+    <div class="periodos" role="group" id="plan-dias" data-i18n-aria="plan.titulo"></div>
+    <div class="plan-resumo" id="plan-resumo"></div>
+    <div class="plan-lados" id="plan-lados"></div>
+    <p class="pd-sub" data-i18n="plan.aviso"></p>
+  </section>
 
   <section class="painel-dia" id="painel-dia" aria-labelledby="titulo-painel">
     <div class="pd-cabeca">
@@ -615,47 +700,8 @@
       <p class="pd-sub" data-i18n="painel.legenda"></p>
     </div>
     <div class="pd-cartao"><p class="pd-rotulo" data-i18n="painel.arco"></p><p class="pd-forte" id="pd-arco"></p><p class="pd-sub" data-i18n="painel.arcoSub"></p></div>
-    <div class="pd-acoes">
-    <button type="button" class="atalho pd-card" id="pd-card"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i18n="card.botao"></span></button>
-    </div>
-    <p class="pd-sub" id="pd-card-msg" role="status" hidden></p>
     <p class="pd-sub" data-i18n="painel.fonte"></p>
     <p class="estado" id="pd-erro" hidden></p>
-  </section>
-
-  <section aria-labelledby="titulo-grafico">
-    <h2 id="titulo-grafico"></h2>
-    <div class="periodos" role="group" id="periodos" data-i18n-aria="graf.periodo">
-      <button type="button" class="periodo" data-horas="24"></button>
-      <button type="button" class="periodo" data-horas="48"></button>
-      <button type="button" class="periodo" data-horas="168"></button>
-      <button type="button" class="periodo" data-horas="360"></button>
-      <button type="button" class="periodo" data-horas="720"></button>
-    </div>
-    <p class="apoio-grafico" id="apoio-grafico"></p>
-    <div class="grafico" id="grafico">
-      <svg id="grafico-svg" tabindex="0" role="img"></svg>
-      <div class="dica" id="dica" hidden></div>
-    </div>
-
-    <dl class="numeros">
-      <div><dt data-i18n="num.litros"></dt><dd id="n-litros"></dd></div>
-      <div><dt data-i18n="num.piscinas"></dt><dd id="n-piscinas"></dd></div>
-      <div><dt data-i18n="num.velocidade"></dt><dd id="n-taxa"></dd></div>
-      <div><dt data-i18n="num.cota"></dt><dd id="n-cota"></dd></div>
-      <div><dt data-i18n="num.qualidade"></dt><dd id="n-qualidade"></dd></div>
-    </dl>
-
-    <details>
-      <summary data-i18n="tabela.ver"></summary>
-      <div class="rolagem">
-        <table>
-          <caption data-i18n="tabela.caption"></caption>
-          <thead><tr><th scope="col" data-i18n="tabela.leitura"></th><th scope="col" data-i18n="tabela.vazao"></th></tr></thead>
-          <tbody id="tabela"></tbody>
-        </table>
-      </div>
-    </details>
   </section>
 
   <section aria-labelledby="titulo-atracoes">
@@ -1107,6 +1153,7 @@
     $("pd-rio").classList.toggle("critico", v >= P.VAZAO_PASSARELA);
     $("pd-rio-sub").textContent = P.fraseTendencia(dados);
 
+    desenharPlanejador();
     $("pd-erro").hidden = !erroClima;
     $("pd-erro").textContent = erroClima ? t("painel.erro") : "";
     if (!clima) return;
@@ -1167,6 +1214,97 @@
     });
 
     ultimoResumo = { r, diaTexto };
+  }
+
+  // ---------- Planejador de visita ----------
+  let dataPlano = null;
+  let dataEscolhida = false;
+
+  function linhaMotivo(m) {
+    const li = h("li", m.nivel === "boa" ? null : m.nivel);
+    li.append(h("span", "plan-fonte " + m.fonte, t("plan.fonte." + m.fonte)), h("span", null, m.texto));
+    return li;
+  }
+
+  function desenharPlanejador() {
+    if (!dados) return;
+    const agora = new Date();
+    const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+    const datas = clima ? P.datasPlanejador(clima, hoje) : [];
+    if (!datas.length) datas.push(hoje);
+    // Depois das 17h o parque ja esta fechando: o planejador abre em amanha.
+    if (!dataEscolhida || !datas.includes(dataPlano)) dataPlano = P.horaLocal(agora.toISOString()) >= 17 && datas[1] ? datas[1] : datas[0];
+
+    const dias = $("plan-dias");
+    dias.textContent = "";
+    datas.forEach((d, i) => {
+      const b = h("button", "periodo");
+      b.type = "button";
+      b.textContent = i === 0 ? t("plan.hoje") : i === 1 ? t("plan.amanha")
+        : new Intl.DateTimeFormat(LOCALE[P.idioma()], { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(d + "T12:00:00Z"));
+      b.setAttribute("aria-pressed", String(d === dataPlano));
+      b.addEventListener("click", () => { dataPlano = d; dataEscolhida = true; evento("plano-dia-" + i); desenharPlanejador(); });
+      dias.append(b);
+    });
+
+    const plano = P.planejarVisita(dados, clima, dataPlano, hoje, P.horaLocal(agora.toISOString()), Date.now(), relatos);
+    const resumo = $("plan-resumo");
+    resumo.textContent = "";
+    [["plan.rio", plano.rio], ["plan.tempo", plano.clima]].forEach(([k, lista]) => {
+      const bloco = h("div", "pd-cartao");
+      bloco.append(h("p", "pd-rotulo", t(k)));
+      const ul = h("ul", "plan-motivos");
+      lista.forEach((m) => ul.append(linhaMotivo(m)));
+      bloco.append(ul);
+      resumo.append(bloco);
+    });
+    if (plano.dica) {
+      const bloco = h("div", "pd-cartao");
+      bloco.append(h("p", "pd-rotulo", t("plan.melhor")), h("p", "pd-forte", plano.dica));
+      resumo.append(bloco);
+    }
+
+    const lados = $("plan-lados");
+    lados.textContent = "";
+    ["BR", "AR"].forEach((lado) => {
+      const L = plano.lados[lado];
+      const card = h("article", "plan-lado");
+      const titulo = h("h3");
+      titulo.innerHTML = BANDEIRAS[lado];
+      titulo.append(document.createTextNode(t("plan.lado" + lado)));
+      card.append(titulo, h("span", "plan-nivel " + L.nivel, L.rotulo));
+      // Os alertas do rio e do tempo tambem aparecem no lado, para o nivel sempre ter o motivo a vista.
+      const ul = h("ul", "plan-motivos");
+      [...plano.rio, ...plano.clima].filter((m) => m.nivel !== "boa").concat(L.motivos).forEach((m) => ul.append(linhaMotivo(m)));
+      card.append(ul);
+      const site = h("a", "plan-site", t("plan.confirmar") + ": " + L.site.nome);
+      site.href = L.site.url;
+      site.target = "_blank";
+      site.rel = "noopener";
+      site.addEventListener("click", () => evento("plano-site-" + lado.toLowerCase()));
+      card.append(site);
+      lados.append(card);
+    });
+  }
+
+  // ---------- Compartilhar: link com previa (a foto da previa abre o site) ----------
+  function urlCompartilhar() {
+    return location.origin + location.pathname + "?ref=card";
+  }
+
+  function mensagemCompartilhar() {
+    const url = urlCompartilhar();
+    if (!dados) return t("compartilhar.sem", { url });
+    return t("card.mensagem", { v: P.formatarVazao(dados.vazao_m3s, "m3"), manchete: P.manchete(dados.vazao_m3s), url });
+  }
+
+  async function compartilharLink() {
+    const texto = mensagemCompartilhar();
+    // Sem arquivo anexado o WhatsApp monta a previa do link, e tocar na foto abre o site.
+    if (navigator.share) {
+      try { await navigator.share({ text: texto }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    window.open(P.linkWhatsApp(texto), "_blank", "noopener");
   }
 
   // ---------- Card em imagem para os turistas ----------
@@ -1264,9 +1402,8 @@
     const blob = await new Promise((res) => final.toBlob(res, "image/png"));
     if (!blob) throw new Error("sem imagem");
     const arquivo = new File([blob], "regua-do-iguacu.png", { type: "image/png" });
-    const texto = P.mensagemTuristas(dados, r, diaTexto, location.origin + location.pathname).join("\n");
     if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-      try { await navigator.share({ files: [arquivo], text: texto }); return; } catch (e) { if (e.name === "AbortError") return; }
+      try { await navigator.share({ files: [arquivo] }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1275,12 +1412,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     const aviso = $("pd-card-msg");
     aviso.hidden = false;
-    aviso.textContent = t("card.pronto") + " ";
-    const link = h("a", null, t("card.abrirWhats"));
-    link.href = P.linkWhatsApp(texto);
-    link.target = "_blank";
-    link.rel = "noopener";
-    aviso.append(link);
+    aviso.textContent = t("card.pronto");
   }
 
   function desenharRelatos() {
@@ -1433,9 +1565,15 @@
     $("dica-atalho").textContent = t("atalho.feito");
   });
   $("botao-inscricao").addEventListener("click", () => evento("inscricao-novidades"));
-  $("pd-card").addEventListener("click", async () => {
+  $("pd-card").addEventListener("click", () => {
+    evento("compartilhar-link");
+    compartilharLink();
+  });
+  $("baixar-card").addEventListener("click", async () => {
     evento("card-turistas");
-    try { await gerarCard(); } catch (e) { $("pd-card-msg").hidden = false; $("pd-card-msg").textContent = t("card.erro"); }
+    const aviso = $("pd-card-msg");
+    if (!ultimoResumo) { aviso.hidden = false; aviso.textContent = t("carregando"); return; }
+    try { await gerarCard(); } catch (e) { aviso.hidden = false; aviso.textContent = t("card.erro"); }
   });
   $("atalho").addEventListener("click", async () => {
     evento("atalho-clique");
