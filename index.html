@@ -244,6 +244,7 @@
   @media (max-width: 480px) { .plan-titulo { font-size: 2rem; padding: 12px 16px; } }
   .plan-resumo { display: grid; gap: 8px; margin: 14px 0; }
   .plan-resumo p { margin: 0; }
+  .plan-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plan-lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .plan-lado { border: 1px solid var(--linha); border-radius: 12px; padding: 16px; min-width: 0; }
   .plan-lado h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font: 600 1.375rem/1.1 "Barlow Condensed", Barlow, sans-serif; }
@@ -1260,6 +1261,20 @@
       bloco.append(ul);
       resumo.append(bloco);
     });
+    // Indice UV e umidade do dia escolhido.
+    if (plano.metricas) {
+      const m = plano.metricas;
+      const grade = h("div", "pd-metricas plan-metricas");
+      [
+        ["painel.uv", m.uvNivel, t("plan.uvSub", { v: P.num(m.uvMax, 1) })],
+        ["plan.umidade", m.umidMin == null ? "-" : m.umidMin === m.umidMax ? m.umidMin + "%" : m.umidMin + "–" + m.umidMax + "%", t("plan.umidSub")],
+      ].forEach(([k, valor, sub]) => {
+        const c = h("div", "pd-metrica");
+        c.append(h("p", "pd-rotulo", t(k)), h("p", "pd-valor", valor), h("p", "pd-sub", sub));
+        grade.append(c);
+      });
+      resumo.append(grade);
+    }
     if (plano.dica) {
       const bloco = h("div", "pd-cartao");
       bloco.append(h("p", "pd-rotulo", t("plan.melhor")), h("p", "pd-forte", plano.dica));

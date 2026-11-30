@@ -293,6 +293,9 @@
     "plan.aviso": "Recomendação automática. A situação das atrações é estimada pela vazão e não substitui o comunicado oficial do parque.",
     "card.mensagem": "{url}\n\nRio Iguaçu agora: {v} ({manchete}). Toque na foto acima para abrir a Régua do Iguaçu.",
     "card.baixar": "Baixar a imagem do card do dia",
+    "plan.uvSub": "Máximo de {v} entre 9h e 17h",
+    "plan.umidSub": "Das 9h às 17h",
+    "plan.umidade": "Umidade do ar",
   };
 
   const en = {
@@ -584,6 +587,9 @@
     "plan.aviso": "Automatic recommendation. The status of the attractions is estimated from the flow and does not replace the park's official notice.",
     "card.mensagem": "{url}\n\nIguaçu River now: {v} ({manchete}). Tap the photo above to open Régua do Iguaçu.",
     "card.baixar": "Download today's card image",
+    "plan.uvSub": "Peak of {v} between 9am and 5pm",
+    "plan.umidSub": "From 9am to 5pm",
+    "plan.umidade": "Humidity",
   };
 
   const es = {
@@ -875,6 +881,9 @@
     "plan.aviso": "Recomendación automática. El estado de las atracciones se estima por el caudal y no reemplaza el comunicado oficial del parque.",
     "card.mensagem": "{url}\n\nRío Iguazú ahora: {v} ({manchete}). Toque la foto de arriba para abrir la Régua do Iguaçu.",
     "card.baixar": "Descargar la imagen de la tarjeta del día",
+    "plan.uvSub": "Máximo de {v} entre las 9 y las 17 h",
+    "plan.umidSub": "De 9 a 17 h",
+    "plan.umidade": "Humedad del aire",
   };
 
   const fr = {
@@ -1166,6 +1175,9 @@
     "plan.aviso": "Recommandation automatique. L'état des attractions est estimé à partir du débit et ne remplace pas l'avis officiel du parc.",
     "card.mensagem": "{url}\n\nFleuve Iguaçu maintenant : {v} ({manchete}). Touchez la photo ci-dessus pour ouvrir la Régua do Iguaçu.",
     "card.baixar": "Télécharger l'image de la carte du jour",
+    "plan.uvSub": "Maximum de {v} entre 9 h et 17 h",
+    "plan.umidSub": "De 9 h à 17 h",
+    "plan.umidade": "Humidité de l'air",
   };
 
   return { pt, en, es, fr };

@@ -23,7 +23,7 @@ function previsao(ajuste) {
       hourly.weather_code.push(x.cod);
       hourly.uv_index.push(x.uv);
       hourly.cloud_cover.push(x.nuvens);
-      hourly.relative_humidity_2m.push(70);
+      hourly.relative_humidity_2m.push(x.umid == null ? 70 : x.umid);
       hourly.wind_speed_10m.push(10);
       hourly.surface_pressure.push(1009);
     }
@@ -148,4 +148,17 @@ test("planejador traduzido", () => {
   const r = plano(rio(9000));
   assert.strictEqual(r.lados.BR.rotulo, "Check before you leave");
   assert.ok(r.lados.BR.motivos.some((m) => /Main walkway: flow above 8,000/.test(m.texto)));
+});
+
+test("UV maximo e umidade no horario da visita", () => {
+  const om = previsao((dia, h) => ({ uv: h === 12 ? 9.4 : 3, umid: h === 9 ? 85 : h === 15 ? 55 : 70 }));
+  const m = plano(rio(2000), om).metricas;
+  assert.strictEqual(m.uvMax, 9.4);
+  assert.strictEqual(m.uvNivel, "Muito alto");
+  assert.strictEqual(m.umidMin, 55);
+  assert.strictEqual(m.umidMax, 85);
+});
+
+test("sem previsao para o dia nao ha UV nem umidade", () => {
+  assert.strictEqual(p.planejarVisita(rio(2000), previsao(), "2026-12-10", HOJE, 10, AGORA, []).metricas, null);
 });

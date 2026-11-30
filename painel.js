@@ -366,6 +366,20 @@
     return motivos;
   }
 
+  // Indice UV e umidade no horario da visita (9h as 17h).
+  function metricasVisita(r) {
+    const visita = r ? r.todas.filter((x) => x.h >= 9 && x.h <= 17) : [];
+    if (!visita.length) return null;
+    const uvMax = Math.max(...visita.map((x) => x.uv));
+    const umid = visita.map((x) => x.umidade).filter((x) => x != null);
+    return {
+      uvMax,
+      uvNivel: nivelUV(uvMax),
+      umidMin: umid.length ? Math.round(Math.min(...umid)) : null,
+      umidMax: umid.length ? Math.round(Math.max(...umid)) : null,
+    };
+  }
+
   // Melhor horario do dia, pela previsao.
   function dicaHorario(r) {
     if (!r || !r.todas.length) return null;
@@ -431,7 +445,7 @@
       const nivel = [...rio, ...clima, ...motivos].reduce((m, x) => pior(m, x.nivel), "boa");
       lados[lado] = { nivel, rotulo: t("plan.nivel." + nivel), motivos, site: SITES_OFICIAIS[lado] };
     });
-    return { data, n, confianca, vEst, rio, clima, dica: dicaHorario(r), lados };
+    return { data, n, confianca, vEst, rio, clima, dica: dicaHorario(r), metricas: metricasVisita(r), lados };
   }
 
   function lerCSV(texto) {
