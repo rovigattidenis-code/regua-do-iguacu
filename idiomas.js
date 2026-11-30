@@ -291,7 +291,7 @@
     "plan.fonte.relato": "relato de guia",
     "plan.confirmar": "Confirme no site oficial",
     "plan.aviso": "Recomendação automática. A situação das atrações é estimada pela vazão e não substitui o comunicado oficial do parque.",
-    "card.mensagem": "Rio Iguaçu agora: {v} ({manchete}). Toque na imagem para abrir a Régua do Iguaçu: {url}",
+    "card.mensagem": "{url}\n\nRio Iguaçu agora: {v} ({manchete}). Toque na foto acima para abrir a Régua do Iguaçu.",
     "card.baixar": "Baixar a imagem do card do dia",
   };
 
@@ -582,7 +582,7 @@
     "plan.fonte.relato": "guide report",
     "plan.confirmar": "Confirm on the official website",
     "plan.aviso": "Automatic recommendation. The status of the attractions is estimated from the flow and does not replace the park's official notice.",
-    "card.mensagem": "Iguaçu River now: {v} ({manchete}). Tap the image to open Régua do Iguaçu: {url}",
+    "card.mensagem": "{url}\n\nIguaçu River now: {v} ({manchete}). Tap the photo above to open Régua do Iguaçu.",
     "card.baixar": "Download today's card image",
   };
 
@@ -873,7 +873,7 @@
     "plan.fonte.relato": "reporte de guía",
     "plan.confirmar": "Confirme en el sitio oficial",
     "plan.aviso": "Recomendación automática. El estado de las atracciones se estima por el caudal y no reemplaza el comunicado oficial del parque.",
-    "card.mensagem": "Río Iguazú ahora: {v} ({manchete}). Toque la imagen para abrir la Régua do Iguaçu: {url}",
+    "card.mensagem": "{url}\n\nRío Iguazú ahora: {v} ({manchete}). Toque la foto de arriba para abrir la Régua do Iguaçu.",
     "card.baixar": "Descargar la imagen de la tarjeta del día",
   };
 
@@ -1164,7 +1164,7 @@
     "plan.fonte.relato": "témoignage de guide",
     "plan.confirmar": "Confirmez sur le site officiel",
     "plan.aviso": "Recommandation automatique. L'état des attractions est estimé à partir du débit et ne remplace pas l'avis officiel du parc.",
-    "card.mensagem": "Fleuve Iguaçu maintenant : {v} ({manchete}). Touchez l'image pour ouvrir la Régua do Iguaçu : {url}",
+    "card.mensagem": "{url}\n\nFleuve Iguaçu maintenant : {v} ({manchete}). Touchez la photo ci-dessus pour ouvrir la Régua do Iguaçu.",
     "card.baixar": "Télécharger l'image de la carte du jour",
   };
 
