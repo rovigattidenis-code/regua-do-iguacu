@@ -829,7 +829,8 @@
       b.title = nome;
       b.setAttribute("aria-pressed", String(b.dataset.lang === P.idioma()));
     });
-    document.querySelectorAll(".periodo").forEach((b) => {
+    // So os botoes do grafico: o planejador usa o mesmo estilo, mas tem os proprios rotulos.
+    document.querySelectorAll("#periodos .periodo").forEach((b) => {
       b.textContent = P.nomePeriodo(Number(b.dataset.horas));
       b.setAttribute("aria-pressed", String(Number(b.dataset.horas) === horas));
     });
@@ -1550,7 +1551,7 @@
     evento("idioma-" + b.dataset.lang);
     trocarIdioma(b.dataset.lang);
   }));
-  document.querySelectorAll(".periodo").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#periodos .periodo").forEach((b) => b.addEventListener("click", () => {
     horas = Number(b.dataset.horas);
     guardar("regua.horas", String(horas));
     evento("grafico-" + horas / 24 + "dias");
