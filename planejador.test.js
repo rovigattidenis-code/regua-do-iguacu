@@ -12,7 +12,7 @@ const DIAS = ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-2
 
 // Previsao no formato do Open-Meteo para 7 dias; `ajuste(dia, h)` muda horas especificas.
 function previsao(ajuste) {
-  const hourly = { time: [], temperature_2m: [], apparent_temperature: [], precipitation_probability: [], weather_code: [], uv_index: [], cloud_cover: [], relative_humidity_2m: [], wind_speed_10m: [], surface_pressure: [] };
+  const hourly = { time: [], temperature_2m: [], apparent_temperature: [], precipitation_probability: [], weather_code: [], uv_index: [], cloud_cover: [], relative_humidity_2m: [], wind_speed_10m: [], surface_pressure: [], cape: [] };
   DIAS.forEach((dia) => {
     for (let h = 0; h < 24; h++) {
       const x = { temp: 26, sens: 28, chuva: 5, cod: 1, uv: 6, nuvens: 20, ...(ajuste ? ajuste(dia, h) : {}) };
@@ -26,6 +26,7 @@ function previsao(ajuste) {
       hourly.relative_humidity_2m.push(x.umid == null ? 70 : x.umid);
       hourly.wind_speed_10m.push(10);
       hourly.surface_pressure.push(1009);
+      hourly.cape.push(x.cape == null ? 800 : x.cape);
     }
   });
   return {
@@ -74,8 +75,31 @@ test("raios no horario da visita: consulte nos dois lados", () => {
   const r = plano(rio(2000), om);
   assert.strictEqual(r.lados.BR.nivel, "consulte");
   assert.strictEqual(r.lados.AR.nivel, "consulte");
-  assert.match(r.clima[0].texto, /^Previsão de raios entre 14h e 17h/);
+  assert.match(r.clima[0].texto, /^Trovoada moderada entre 14h e 17h/);
   assert.strictEqual(r.clima[0].fonte, "previsao");
+});
+
+test("trovoada fraca e isolada fica so em atencao", () => {
+  const om = previsao((dia, h) => (h === 15 ? { chuva: 30, cod: 95, cape: 600 } : {}));
+  const r = plano(rio(2000), om);
+  assert.strictEqual(r.clima[0].nivel, "atencao");
+  assert.match(r.clima[0].texto, /^Trovoada fraca possível entre 15h e 16h/);
+  assert.strictEqual(r.lados.BR.nivel, "atencao");
+});
+
+test("tempestade forte pela energia da atmosfera (CAPE) e aviso de granizo", () => {
+  const forte = plano(rio(2000), previsao((dia, h) => (h === 14 ? { chuva: 90, cod: 95, cape: 3200 } : {})));
+  assert.match(forte.clima[0].texto, /^Tempestade forte entre 14h e 15h/);
+  assert.doesNotMatch(forte.clima[0].texto, /granizo/);
+  const granizo = plano(rio(2000), previsao((dia, h) => (h === 14 ? { chuva: 60, cod: 96, cape: 1500 } : {})));
+  assert.match(granizo.clima[0].texto, /^Tempestade forte .*vento\. Pode ter granizo\. É provável/);
+  assert.strictEqual(granizo.lados.AR.nivel, "consulte");
+});
+
+test("intensidade dos raios traduzida", () => {
+  p.definirIdioma("es");
+  const r = plano(rio(2000), previsao((dia, h) => (h === 14 ? { chuva: 90, cod: 99 } : {})));
+  assert.match(r.clima[0].texto, /^Tormenta fuerte entre .*viento\. Puede haber granizo\. Es probable/);
 });
 
 test("chuva so a tarde: alerta leve e dica para ir cedo", () => {

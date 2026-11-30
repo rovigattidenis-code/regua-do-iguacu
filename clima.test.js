@@ -54,7 +54,7 @@ test("arco-iris provavel nas manhas de sol, no horario do parque", () => {
 test("sugestao para tarde com raios", () => {
   const r = p.resumoClima(previsao(tardeComRaios), "2026-11-20", 8);
   const s = p.sugestaoDia(r, 5000);
-  assert.match(s, /^Alerta de raios entre 15h e 18h/);
+  assert.match(s, /^Trovoada com raios prevista entre 15h e 18h/);
   assert.match(s, /Alerta de chuva à tarde/);
   assert.match(s, /protetor solar/);
   // So alertas: nada de proibir ou mandar evitar atrativos.

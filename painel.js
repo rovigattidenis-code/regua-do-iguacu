@@ -184,10 +184,34 @@
   const textoMarca = (d, url) => t("marca.texto", { url, t: formatarHora(d.medicao) });
   // ---------- Painel do dia: clima de Foz e sugestao ----------
   const URL_CLIMA = "https://api.open-meteo.com/v1/forecast?latitude=-25.6953&longitude=-54.4367" +
-    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index,cloud_cover,relative_humidity_2m,wind_speed_10m,surface_pressure" +
+    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index,cloud_cover,relative_humidity_2m,wind_speed_10m,surface_pressure,cape" +
     "&daily=sunrise,sunset,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=7";
   const ehRaio = (x) => x.cod >= 95;
   const ehChuvoso = (x) => x.chuva >= 50 || x.cod >= 61;
+
+  // Intensidade da trovoada numa hora. Usa o codigo do tempo (96/99 = com granizo), a energia
+  // disponivel para tempestades (CAPE, J/kg) e a chance de chuva.
+  const FORCAS_RAIO = ["fraca", "moderada", "forte"];
+  function forcaRaio(x) {
+    if (x.cod >= 96) return "forte";
+    if (x.cape != null && x.cape >= 2500 && x.chuva >= 70) return "forte";
+    if (x.chuva < 50 && (x.cape == null || x.cape < 1000)) return "fraca";
+    return "moderada";
+  }
+  // A pior intensidade entre as horas com raios, e se ha previsao de granizo.
+  function intensidadeRaios(horas) {
+    const comRaio = horas.filter(ehRaio);
+    if (!comRaio.length) return null;
+    const nivel = comRaio.map(forcaRaio).reduce((a, b) => (FORCAS_RAIO.indexOf(b) > FORCAS_RAIO.indexOf(a) ? b : a));
+    return { nivel, granizo: comRaio.some((x) => x.cod >= 96) };
+  }
+  function textoRaios(prefixo, horas) {
+    const j = janela(horas, ehRaio);
+    if (!j) return null;
+    const f = intensidadeRaios(horas);
+    const texto = t(prefixo + f.nivel, { ini: hh(j.ini), fim: hh(j.fim), g: f.granizo ? " " + t("raios.granizo") : "" });
+    return { ...f, texto };
+  }
 
   // Primeira e ultima hora (exclusiva) em que a condicao vale, entre as horas dadas.
   function janela(horas, cond) {
@@ -203,6 +227,7 @@
         temp: H.temperature_2m[i], sens: H.apparent_temperature[i], chuva: H.precipitation_probability[i],
         cod: H.weather_code[i], uv: H.uv_index[i], nuvens: H.cloud_cover[i],
         umidade: H.relative_humidity_2m[i], vento: H.wind_speed_10m[i], pressao: H.surface_pressure[i],
+        cape: H.cape ? H.cape[i] : null,
       }))
       .filter((x) => x.dia === hoje);
     const entre = (a, b) => todas.filter((x) => x.h >= a && x.h <= b);
@@ -221,6 +246,7 @@
           agora: horaAtual >= x.h && horaAtual < x.h + 2,
         })),
       raios: janela(entre(6, 21), ehRaio),
+      raiosForca: intensidadeRaios(entre(6, 21)),
       chuva: janela(entre(6, 21), (x) => x.chuva >= 60 || x.cod >= 61),
       arcoIris,
       sensMax: Math.max(...entre(9, 17).map((x) => x.sens)),
@@ -238,7 +264,8 @@
 
   function sugestaoDia(r, vazao) {
     const partes = [];
-    if (r.raios) partes.push(t("sug.raios", { ini: hh(r.raios.ini), fim: hh(r.raios.fim) }));
+    const raios = textoRaios("sug.raios.", r.todas.filter((x) => x.h >= 6 && x.h <= 21));
+    if (raios) partes.push(raios.texto);
     const manha = r.todas.some((x) => x.h >= 9 && x.h <= 12 && ehChuvoso(x));
     const tarde = r.todas.some((x) => x.h >= 13 && x.h <= 18 && ehChuvoso(x));
     partes.push(t(manha && tarde ? "sug.chuvaDia" : manha ? "sug.tarde" : tarde ? "sug.cedo" : "sug.firme"));
@@ -354,8 +381,9 @@
     if (!r || !r.todas.length) return [{ nivel: "boa", fonte: "previsao", texto: t("plan.climaSem") }];
     const motivos = [];
     const naVisita = r.todas.filter((x) => x.h >= 8 && x.h <= 17);
-    const raios = janela(naVisita, ehRaio);
-    if (raios) motivos.push({ nivel: "consulte", fonte: "previsao", texto: t("plan.raios", { ini: hh(raios.ini), fim: hh(raios.fim) }) });
+    const raios = textoRaios("plan.raios.", naVisita);
+    // Trovoada fraca e isolada pede atencao; moderada ou forte, consultar o parque antes de sair.
+    if (raios) motivos.push({ nivel: raios.nivel === "fraca" ? "atencao" : "consulte", fonte: "previsao", texto: raios.texto });
     const manha = naVisita.some((x) => x.h <= 12 && ehChuvoso(x));
     const tarde = naVisita.some((x) => x.h >= 13 && ehChuvoso(x));
     if ((manha && tarde) || (r.chuvaDia != null && r.chuvaDia >= 20))
