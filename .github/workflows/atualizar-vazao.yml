@@ -1,16 +1,22 @@
 name: Atualizar vazao
 
+# O agendamento do GitHub atrasa e chega a pular horas seguidas (em 07/12 ficou 13 h sem rodar).
+# Por isso cada execucao fica ligada por ~5h30, buscando a ANA a cada 10 minutos, e no fim
+# dispara a proxima sozinha. O agendamento continua so como reserva, caso a corrente pare.
 on:
   schedule:
-    # A cada 15 minutos. O GitHub atrasa ou pula agendamentos quando esta cheio, entao
-    # tentar mais vezes mantem o site perto da ultima leitura da ANA. Sem leitura nova, nada e gravado.
-    # Minutos fora do 0/15/30/45, que sao os horarios mais disputados no GitHub.
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+  # Ao mudar este arquivo, a corrente comeca na hora.
+  push:
+    branches: [main]
+    paths: [".github/workflows/atualizar-vazao.yml"]
 
 permissions:
   contents: write
+  actions: write
 
+# Uma execucao por vez; a que chegar enquanto outra roda fica na fila.
 concurrency:
   group: atualizar-vazao
   cancel-in-progress: false
@@ -18,7 +24,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
 
@@ -26,27 +32,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Buscar dados na ANA
+      - name: Buscar na ANA e publicar a cada 10 minutos
         env:
           ANA_IDENTIFICADOR: ${{ secrets.ANA_IDENTIFICADOR }}
           ANA_SENHA: ${{ secrets.ANA_SENHA }}
-        # O servico da ANA oscila: tenta ate 3 vezes, com 3 minutos entre elas.
         run: |
-          for tentativa in 1 2 3; do
-            python ana_vazao.py && exit 0
-            if [ "$tentativa" -lt 3 ]; then
-              echo "Tentativa $tentativa falhou. Nova tentativa em 3 minutos."
-              sleep 180
-            fi
-          done
-          exit 1
-
-      - name: Publicar vazao.json
-        run: |
+          # Uma falha num ciclo nao pode derrubar a execucao inteira.
+          set +e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vazao.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Atualiza dados de vazao"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push
+          fim=$(( $(date +%s) + 330 * 60 ))
+          while :; do
+            # O servico da ANA oscila: ate 3 tentativas, com 1 minuto entre elas.
+            for tentativa in 1 2 3; do
+              python ana_vazao.py && break
+              echo "Tentativa $tentativa falhou."
+              sleep 60
+            done
+            git add vazao.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Atualiza dados de vazao"
+              if git pull -q --rebase origin "$GITHUB_REF_NAME"; then
+                git push -q || echo "Envio falhou; tenta de novo no proximo ciclo."
+              else
+                # Conflito: descarta este ciclo e volta ao que esta no GitHub; o proximo ciclo busca de novo.
+                git rebase --abort
+                git reset -q --hard "origin/$GITHUB_REF_NAME"
+              fi
+            fi
+            [ "$(date +%s)" -ge "$fim" ] && break
+            sleep 600
+          done
+
+      - name: Disparar a proxima execucao
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run atualizar-vazao.yml --ref "$GITHUB_REF_NAME"
