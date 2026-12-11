@@ -7,14 +7,20 @@
  "medicao": "2026-12-11T08:00:00-03:00",
  "atualizado_ana": "2026-12-11 08:15:23.75",
  "qualidade": "ok",
- "variacao_24h_m3s": 292.6,
+ "variacao_24h_m3s": 242.6,
  "taxa_m3s_por_hora": -106.4,
  "janela_taxa_horas": 6.0,
  "tendencia": "subindo",
- "range_usado": "DIAS_2",
- "gerado_em": "2026-12-11T08:27:02-03:00",
- "atraso_min": 27,
- "montante": null,
+ "range_usado": "HORA_24",
+ "gerado_em": "2026-12-11T08:38:57-03:00",
+ "atraso_min": 38,
+ "montante": {
+  "estacao": "65987000",
+  "nome": "Porto Capanema",
+  "chuva_24h_mm": 7.0,
+  "vazao_m3s": 2598.25,
+  "medicao": "2026-12-11T08:00:00-03:00"
+ },
  "serie": [
   {
    "t": "2026-11-11T08:00:00-03:00",
