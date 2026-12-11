@@ -2,18 +2,18 @@
  "estacao": "65992502",
  "nome": "Hotel Cataratas",
  "fonte": "ANA / Copel",
- "vazao_m3s": 2664.4,
- "cota": 194.9,
- "medicao": "2026-12-11T09:00:00-03:00",
- "atualizado_ana": "2026-12-11 09:15:16.137",
+ "vazao_m3s": 2651.4,
+ "cota": 194.4,
+ "medicao": "2026-12-11T10:00:00-03:00",
+ "atualizado_ana": "2026-12-11 10:40:13.183",
  "qualidade": "ok",
- "variacao_24h_m3s": 211.4,
- "taxa_m3s_por_hora": -89.5,
+ "variacao_24h_m3s": 77.0,
+ "taxa_m3s_por_hora": -70.3,
  "janela_taxa_horas": 6.0,
- "tendencia": "subindo",
+ "tendencia": "estavel",
  "range_usado": "DIAS_30",
- "gerado_em": "2026-12-11T10:38:19-03:00",
- "atraso_min": 98,
+ "gerado_em": "2026-12-11T10:48:26-03:00",
+ "atraso_min": 48,
  "montante": {
   "estacao": "65987000",
   "nome": "Porto Capanema",
@@ -22,10 +22,6 @@
   "medicao": "2026-12-11T10:00:00-03:00"
  },
  "serie": [
-  {
-   "t": "2026-11-11T09:00:00-03:00",
-   "v": 5348.5
-  },
   {
    "t": "2026-11-11T10:00:00-03:00",
    "v": 5443.0
@@ -2905,6 +2901,10 @@
   {
    "t": "2026-12-11T09:00:00-03:00",
    "v": 2664.4
+  },
+  {
+   "t": "2026-12-11T10:00:00-03:00",
+   "v": 2651.4
   }
  ]
 }
