@@ -12,14 +12,14 @@
  "janela_taxa_horas": 6.0,
  "tendencia": "subindo",
  "range_usado": "DIAS_30",
- "gerado_em": "2026-12-15T19:26:02-03:00",
- "atraso_min": 26,
+ "gerado_em": "2026-12-15T19:36:05-03:00",
+ "atraso_min": 36,
  "montante": {
   "estacao": "65987000",
   "nome": "Porto Capanema",
-  "chuva_24h_mm": 1.8,
-  "vazao_m3s": 4114.59,
-  "medicao": "2026-12-15T18:00:00-03:00"
+  "chuva_24h_mm": 1.4,
+  "vazao_m3s": 4034.88,
+  "medicao": "2026-12-15T19:00:00-03:00"
  },
  "serie": [
   {
