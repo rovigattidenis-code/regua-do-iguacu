@@ -1,6 +1,7 @@
 """Testes do script da ANA. Rode com: python -m unittest test_ana_vazao"""
 import unittest
 from datetime import datetime, timedelta
+from unittest import mock
 
 import ana_vazao as a
 
@@ -55,6 +56,45 @@ class ResumoMontante(unittest.TestCase):
 
     def test_sem_itens_devolve_nada(self):
         self.assertIsNone(a.resumir_montante([]))
+
+
+XML_RESERVA = b"""<?xml version="1.0" encoding="utf-8"?>
+<DataTable xmlns="http://MRCS/"><d:diffgram xmlns:d="urn:schemas-microsoft-com:xml-diffgram-v1"><DocumentElement xmlns="">
+<DadosHidrometereologicos><CodEstacao>65992502</CodEstacao><DataHora>2026-12-16 18:00:00 </DataHora><Vazao>5044.40</Vazao><Nivel>274.10</Nivel><Chuva /></DadosHidrometereologicos>
+<DadosHidrometereologicos><CodEstacao>65992502</CodEstacao><DataHora>2026-12-16 17:00:00 </DataHora><Vazao /><Nivel>273.70</Nivel><Chuva>0.40</Chuva></DadosHidrometereologicos>
+<DadosHidrometereologicos><CodEstacao>65992502</CodEstacao><DataHora>2026-12-15 18:00:00 </DataHora><Vazao>3000.00</Vazao><Nivel>210.00</Nivel><Chuva>1.00</Chuva></DadosHidrometereologicos>
+</DocumentElement></d:diffgram></DataTable>"""
+
+
+class FonteReserva(unittest.TestCase):
+    def test_le_o_xml_no_mesmo_formato_da_fonte_principal(self):
+        serie = a.ler_serie(a.ler_xml_reserva(XML_RESERVA))
+        self.assertEqual([p["v"] for p in serie], [3000.0, 5044.4])
+        self.assertEqual(serie[-1]["t"].isoformat(), "2026-12-16T18:00:00-03:00")
+        self.assertEqual(serie[-1]["cota"], 274.1)
+
+    def test_calcula_24h_e_nao_inventa_a_qualidade(self):
+        ult, var24, _, _, tend, qual = a.calcular(a.ler_serie(a.ler_xml_reserva(XML_RESERVA)))
+        self.assertAlmostEqual(var24, 2044.4)
+        self.assertEqual((tend, qual), ("subindo", "desconhecida"))
+
+    def test_chuva_da_estacao_rio_acima(self):
+        self.assertEqual(a.resumir_montante(a.ler_xml_reserva(XML_RESERVA))["chuva_24h_mm"], 0.4)
+
+    def _com(self, principal, reserva):
+        with mock.patch.object(a, "buscar_com_fallback", side_effect=principal), \
+             mock.patch.object(a, "buscar_reserva", side_effect=reserva), mock.patch("sys.stderr"):
+            return a.buscar_vazao(datetime(2026, 12, 16, 18, tzinfo=a.BRT))
+
+    def test_principal_no_ar_nao_usa_a_reserva(self):
+        self.assertEqual(self._com(lambda d: (["x"], "DIAS_30"), AssertionError("nao devia chamar")), (["x"], "DIAS_30"))
+
+    def test_principal_fora_usa_a_reserva(self):
+        self.assertEqual(self._com(OSError("503"), lambda e, d: ["y"]), (["y"], "RESERVA"))
+
+    def test_as_duas_fora_da_erro(self):
+        with self.assertRaises(Exception):
+            self._com(OSError("503"), OSError("fora"))
 
 
 if __name__ == "__main__":

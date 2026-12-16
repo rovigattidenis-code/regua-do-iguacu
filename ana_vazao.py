@@ -20,6 +20,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -52,6 +53,8 @@ TOKEN_TTL_MIN = int(os.environ.get("TOKEN_TTL_MIN", "50"))
 # Estacao rio acima: a chuva e a vazao de la ajudam a antecipar o que chega nas Cataratas.
 ESTACAO_MONTANTE = os.environ.get("ESTACAO_MONTANTE", "65987000")
 NOME_MONTANTE = os.environ.get("NOME_MONTANTE", "Porto Capanema")
+# Servico publico da propria ANA, sem senha. So e usado quando o principal esta fora do ar.
+BASE_RESERVA = os.environ.get("ANA_BASE_RESERVA", "https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos")
 CACHE = HERE / ".token_cache.json"
 LOG = HERE / "erro.log"
 
@@ -123,6 +126,44 @@ def buscar_com_fallback(data_busca):
         if itens:
             return itens, rng
     raise RuntimeError("Sem dados da estacao %s (%s)" % (ESTACAO, ultimo_erro or "resposta vazia"))
+
+
+def ler_xml_reserva(xml):
+    """Converte o XML do servico publico para o mesmo formato da fonte principal.
+
+    Ele nao informa a qualidade da leitura, entao o status fica vazio.
+    """
+    itens = []
+    for el in ET.fromstring(xml).iter():
+        if el.tag.split("}")[-1] != "DadosHidrometereologicos":
+            continue
+        d = {f.tag.split("}")[-1]: (f.text or "").strip() or None for f in el}
+        itens.append({
+            "Data_Hora_Medicao": d.get("DataHora"), "Vazao_Adotada": d.get("Vazao"),
+            "Cota_Adotada": d.get("Nivel"), "Chuva_Adotada": d.get("Chuva"), "Vazao_Adotada_Status": "",
+        })
+    return itens
+
+
+def buscar_reserva(estacao, agora):
+    # Dois dias antes ate hoje: cobre a variacao de 24 h mesmo logo depois da meia-noite.
+    params = {
+        "codEstacao": estacao,
+        "dataInicio": (agora - timedelta(days=2)).strftime("%d/%m/%Y"),
+        "dataFim": agora.strftime("%d/%m/%Y"),
+    }
+    req = urllib.request.Request(BASE_RESERVA + "?" + urllib.parse.urlencode(params), headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return ler_xml_reserva(r.read())
+
+
+def buscar_vazao(agora):
+    """Fonte principal; se ela falhar por qualquer motivo, a reserva."""
+    try:
+        return buscar_com_fallback(agora.strftime("%Y-%m-%d"))
+    except Exception as e:
+        print("Fonte principal fora (%s: %s); usando a reserva." % (type(e).__name__, e), file=sys.stderr)
+        return buscar_reserva(ESTACAO, agora), "RESERVA"
 
 
 def numero(x):
@@ -206,10 +247,12 @@ def resumir_montante(itens):
     }
 
 
-def buscar_montante(data_busca):
+def buscar_montante(agora, rng):
     # Se a estacao rio acima falhar, o painel so fica sem esse dado; a vazao das Cataratas segue normal.
     try:
-        return resumir_montante(buscar_itens(obter_token(), "DIAS_2", data_busca, ESTACAO_MONTANTE))
+        if rng == "RESERVA":
+            return resumir_montante(buscar_reserva(ESTACAO_MONTANTE, agora))
+        return resumir_montante(buscar_itens(obter_token(), "DIAS_2", agora.strftime("%Y-%m-%d"), ESTACAO_MONTANTE))
     except Exception as e:
         print("Sem dados de %s: %s" % (NOME_MONTANTE, e), file=sys.stderr)
         return None
@@ -242,7 +285,7 @@ def serie_publicada():
 
 def main():
     agora = datetime.now(BRT)
-    itens, rng = buscar_com_fallback(agora.strftime("%Y-%m-%d"))
+    itens, rng = buscar_vazao(agora)
     serie = ler_serie(itens)
     if not serie:
         raise RuntimeError("A resposta nao trouxe nenhuma vazao valida")
@@ -263,7 +306,7 @@ def main():
         "range_usado": rng,
         "gerado_em": agora.isoformat(timespec="seconds"),
         "atraso_min": int((agora - ult["t"]).total_seconds() // 60),
-        "montante": buscar_montante(agora.strftime("%Y-%m-%d")),
+        "montante": buscar_montante(agora, rng),
         "serie": mesclar_serie(serie_publicada(), [{"t": p["t"].isoformat(), "v": p["v"]} for p in serie]),
     }
     tmp = SAIDA.with_suffix(SAIDA.suffix + ".tmp")
