@@ -4,16 +4,16 @@
  "fonte": "ANA / Copel",
  "vazao_m3s": 4205.0,
  "cota": 248.5,
- "medicao": "2026-12-18T19:00:00-03:00",
- "atualizado_ana": "2026-12-18 19:15:09.343",
+ "medicao": "2026-12-18T20:00:00-03:00",
+ "atualizado_ana": "2026-12-18 20:15:11.597",
  "qualidade": "ok",
- "variacao_24h_m3s": -657.1,
- "taxa_m3s_por_hora": 85.3,
+ "variacao_24h_m3s": -630.6,
+ "taxa_m3s_por_hora": 63.3,
  "janela_taxa_horas": 6.0,
  "tendencia": "descendo",
  "range_usado": "DIAS_30",
- "gerado_em": "2026-12-18T20:16:59-03:00",
- "atraso_min": 76,
+ "gerado_em": "2026-12-18T20:27:02-03:00",
+ "atraso_min": 27,
  "montante": {
   "estacao": "65987000",
   "nome": "Porto Capanema",
@@ -22,10 +22,6 @@
   "medicao": "2026-12-18T19:00:00-03:00"
  },
  "serie": [
-  {
-   "t": "2026-11-18T19:00:00-03:00",
-   "v": 4198.6
-  },
   {
    "t": "2026-11-18T20:00:00-03:00",
    "v": 4195.4
@@ -2904,6 +2900,10 @@
   },
   {
    "t": "2026-12-18T19:00:00-03:00",
+   "v": 4205.0
+  },
+  {
+   "t": "2026-12-18T20:00:00-03:00",
    "v": 4205.0
   }
  ]
