@@ -11,9 +11,9 @@
  "taxa_m3s_por_hora": 29.5,
  "janela_taxa_horas": 6.0,
  "tendencia": "subindo",
- "range_usado": "DIAS_7",
- "gerado_em": "2026-12-19T22:33:36-03:00",
- "atraso_min": 33,
+ "range_usado": "DIAS_30",
+ "gerado_em": "2026-12-19T22:44:50-03:00",
+ "atraso_min": 44,
  "montante": {
   "estacao": "65987000",
   "nome": "Porto Capanema",
