@@ -1,0 +1,76 @@
+name: Diagnostico de rede
+
+# Teste avulso: roda uma vez quando este arquivo e enviado (ou pelo botao Run workflow).
+# Nao altera dados nem o site. Mostra se o GitHub alcanca a ANA por IPv4 e IPv6, e a Copel.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/diagnostico-rede.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Testar conexoes
+        shell: python
+        run: |
+          import socket, ssl, time, urllib.request
+          ANA = ["www.ana.gov.br", "telemetriaws1.ana.gov.br"]
+          for h in ANA + ["www.copel.com"]:
+              try:
+                  print("DNS", h, sorted({(a[0].name, a[4][0]) for a in socket.getaddrinfo(h, 443, proto=socket.IPPROTO_TCP)}))
+              except Exception as e:
+                  print("DNS", h, "ERRO", repr(e))
+
+          def conectar(h, fam):
+              t = time.time()
+              try:
+                  ip = socket.getaddrinfo(h, 443, fam, socket.SOCK_STREAM)[0][4]
+              except Exception as e:
+                  return f"sem endereco ({e!r})"
+              s = socket.socket(fam, socket.SOCK_STREAM); s.settimeout(20)
+              try:
+                  s.connect(ip)
+                  ctx = ssl.create_default_context()
+                  with ctx.wrap_socket(s, server_hostname=h) as x:
+                      x.sendall(f"GET / HTTP/1.1\r\nHost: {h}\r\nConnection: close\r\n\r\n".encode())
+                      linha = x.recv(200).split(b"\r\n")[0].decode(errors="replace")
+                  return f"OK {ip[0]} em {time.time()-t:.2f}s -> {linha}"
+              except Exception as e:
+                  return f"FALHA {ip[0]} em {time.time()-t:.2f}s: {e!r}"
+              finally:
+                  s.close()
+
+          for h in ANA + ["www.copel.com"]:
+              for nome, fam in (("IPv4", socket.AF_INET), ("IPv6", socket.AF_INET6)):
+                  print(f"{nome} {h}: {conectar(h, fam)}")
+
+          # A consulta real da reserva, forcando IPv4.
+          orig = socket.getaddrinfo
+          socket.getaddrinfo = lambda *a, **k: [r for r in orig(*a, **k) if r[0] == socket.AF_INET]
+          url = ("https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos"
+                 "?codEstacao=65992502&dataInicio=" + time.strftime("%d/%m/%Y") + "&dataFim=")
+          try:
+              with urllib.request.urlopen(url, timeout=60) as r:
+                  d = r.read().decode("utf-8", "replace")
+              i = d.find("<DataHora>")
+              print("Reserva via IPv4: OK", d[i:i+120].replace("\n", " ") if i >= 0 else d[:200])
+          except Exception as e:
+              print("Reserva via IPv4: FALHA", repr(e))
+          try:
+              with urllib.request.urlopen("https://www.copel.com/mhbweb/paginas/bacia-iguacu.jsf", timeout=60) as r:
+                  print("Copel via IPv4: OK", r.status, len(r.read()), "bytes")
+          except Exception as e:
+              print("Copel via IPv4: FALHA", repr(e))
+
+      - name: Rota ate a ANA
+        run: |
+          curl -4 -sS -m 25 -o /dev/null -w "curl IPv4: HTTP %{http_code} em %{time_total}s\n" https://telemetriaws1.ana.gov.br/ || true
+          curl -6 -sS -m 25 -o /dev/null -w "curl IPv6: HTTP %{http_code} em %{time_total}s\n" https://telemetriaws1.ana.gov.br/ || true
+          sudo apt-get -qq install -y traceroute > /dev/null 2>&1 || true
+          sudo traceroute -n -T -p 443 -w 2 -q 1 -m 25 177.15.65.132 || true
