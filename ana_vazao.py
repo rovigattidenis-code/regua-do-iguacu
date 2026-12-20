@@ -16,6 +16,7 @@ Suposicoes que ainda nao foram confirmadas com a ANA:
 """
 import json
 import os
+import socket
 import sys
 import urllib.error
 import urllib.parse
@@ -57,6 +58,20 @@ NOME_MONTANTE = os.environ.get("NOME_MONTANTE", "Porto Capanema")
 BASE_RESERVA = os.environ.get("ANA_BASE_RESERVA", "https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos")
 CACHE = HERE / ".token_cache.json"
 LOG = HERE / "erro.log"
+
+# A ANA (e a Copel) tambem anunciam endereco IPv6, mas as maquinas do GitHub nao tem IPv6:
+# a tentativa falha na hora e o erro mostrado vira "Network is unreachable", escondendo o que
+# aconteceu no IPv4. Por isso as conexoes usam so IPv4 quando ele existe.
+_getaddrinfo_original = socket.getaddrinfo
+
+
+def _somente_ipv4(*args, **kwargs):
+    res = _getaddrinfo_original(*args, **kwargs)
+    v4 = [r for r in res if r[0] == socket.AF_INET]
+    return v4 or res
+
+
+socket.getaddrinfo = _somente_ipv4
 
 
 def http_get(url, headers):

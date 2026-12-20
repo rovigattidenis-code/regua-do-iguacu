@@ -42,13 +42,23 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           fim=$(( $(date +%s) + 330 * 60 ))
+          falhas=0
           while :; do
             # O servico da ANA oscila: ate 3 tentativas, com 1 minuto entre elas.
+            ok=0
             for tentativa in 1 2 3; do
-              python ana_vazao.py && break
+              python ana_vazao.py && { ok=1; break; }
               echo "Tentativa $tentativa falhou."
               sleep 60
             done
+            if [ "$ok" = 1 ]; then falhas=0; else falhas=$((falhas + 1)); fi
+            # Em 20/12 uma maquina do GitHub perdeu o acesso a ANA por horas, enquanto outras
+            # alcancavam normalmente. Apos 3 ciclos sem sucesso, encerra: o passo seguinte
+            # dispara uma execucao nova, que roda em outra maquina.
+            if [ "$falhas" -ge 3 ]; then
+              echo "3 ciclos seguidos sem dados; reiniciando em outra maquina."
+              break
+            fi
             git add vazao.json
             if ! git diff --cached --quiet; then
               git commit -q -m "Atualiza dados de vazao"
