@@ -11,10 +11,16 @@
  "taxa_m3s_por_hora": -134.1,
  "janela_taxa_horas": 6.0,
  "tendencia": "descendo",
- "range_usado": "DIAS_14",
- "gerado_em": "2026-12-21T06:59:57-03:00",
- "atraso_min": 59,
- "montante": null,
+ "range_usado": "DIAS_30",
+ "gerado_em": "2026-12-21T07:10:48-03:00",
+ "atraso_min": 70,
+ "montante": {
+  "estacao": "65987000",
+  "nome": "Porto Capanema",
+  "chuva_24h_mm": 0.0,
+  "vazao_m3s": 3643.61,
+  "medicao": "2026-12-21T06:00:00-03:00"
+ },
  "serie": [
   {
    "t": "2026-11-21T06:00:00-03:00",
