@@ -101,6 +101,33 @@ class FonteReserva(unittest.TestCase):
             self._com(OSError("503"), OSError("fora"), OSError("copel fora"))
 
 
+class Tendencia(unittest.TestCase):
+    """20/12/2026: pico as 16h e queda depois, ainda bem acima do dia anterior."""
+
+    def serie(self, valores_por_hora, ontem=4400.0):
+        base = datetime(2026, 12, 20, 0, tzinfo=a.BRT)
+        pts = [{"t": base + timedelta(hours=-24 + h), "v": ontem, "status": "0", "cota": None, "atualizado": None}
+               for h in range(24)]
+        pts += [{"t": base + timedelta(hours=h), "v": v, "status": "0", "cota": None, "atualizado": None}
+                for h, v in valores_por_hora]
+        return pts
+
+    def test_depois_do_pico_e_descendo_mesmo_acima_de_ontem(self):
+        s = self.serie([(17, 7436), (18, 7367), (19, 7271), (20, 7128), (21, 6991), (22, 6823), (23, 6646)])
+        _, var24, taxa, _, tend, _ = a.calcular(s)
+        self.assertGreater(var24, 2000)
+        self.assertLess(taxa, 0)
+        self.assertEqual(tend, "descendo")
+
+    def test_subindo_nas_ultimas_horas(self):
+        s = self.serie([(10, 6000), (11, 6200), (12, 6400), (13, 6600)])
+        self.assertEqual(a.calcular(s)[4], "subindo")
+
+    def test_variacao_pequena_nas_ultimas_horas_e_estavel(self):
+        s = self.serie([(10, 6000), (11, 6004), (12, 5998), (13, 6005)])
+        self.assertEqual(a.calcular(s)[4], "estavel")
+
+
 # Trecho real da janela do Hotel Cataratas na pagina da Copel (20/12/2026), com uma linha sem leitura.
 TABELA_COPEL = """<tr><td>20/12/26 21h</td><td>3,272</td><td>6.990</td></tr>
 <tr><td>20/12/26 20h</td><td>3,307</td><td>7.130</td></tr>
@@ -120,7 +147,8 @@ class FonteCopel(unittest.TestCase):
 
     def test_calcula_24h_e_nao_inventa_a_qualidade(self):
         ult, var24, _, _, tend, qual = a.calcular(a.ler_serie(a.ler_tabela_copel(TABELA_COPEL)))
-        self.assertEqual((ult["v"], var24, tend, qual), (6990.0, 2600.0, "subindo", "desconhecida"))
+        # 2.600 acima de 24 h atras, mas caindo 140 m3/s na ultima hora: descendo.
+        self.assertEqual((ult["v"], var24, tend, qual), (6990.0, 2600.0, "descendo", "desconhecida"))
 
 
 class LancamentoManual(unittest.TestCase):

@@ -18,11 +18,17 @@ test("manchete diz quantas vezes a media em portugues", () => {
   assert.strictEqual(p.manchete(900), "O Iguaçu está abaixo da vazão média");
 });
 
-test("fraseTendencia usa a variacao de 24 h", () => {
+test("fraseTendencia mostra o ritmo das ultimas horas e a variacao de 24 h", () => {
   const f = p.fraseTendencia({ tendencia: "subindo", variacao_24h_m3s: 3187.6, taxa_m3s_por_hora: 124.2 });
-  assert.strictEqual(f, "Subindo: +3.188 m³/s em 24 h");
-  const d = p.fraseTendencia({ tendencia: "descendo", variacao_24h_m3s: -400, taxa_m3s_por_hora: -10 });
-  assert.strictEqual(d, "Descendo: -400 m³/s em 24 h");
+  assert.strictEqual(f, "Subindo: +124 m³/s por hora · +3.188 m³/s em 24 h");
+  // Depois do pico: descendo ha horas, mas ainda acima de 24 h atras.
+  const d = p.fraseTendencia({ tendencia: "descendo", variacao_24h_m3s: 2182, taxa_m3s_por_hora: -132 });
+  assert.strictEqual(d, "Descendo: -132 m³/s por hora · +2.182 m³/s em 24 h");
+});
+
+test("fraseTendencia so com a variacao de 24 h", () => {
+  const f = p.fraseTendencia({ tendencia: "descendo", variacao_24h_m3s: -400, taxa_m3s_por_hora: null });
+  assert.strictEqual(f, "Descendo: -400 m³/s em 24 h");
 });
 
 test("fraseTendencia cai para a taxa por hora sem variacao de 24 h", () => {

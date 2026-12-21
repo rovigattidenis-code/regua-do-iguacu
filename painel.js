@@ -99,6 +99,9 @@
   function fraseTendencia(d) {
     if (!["subindo", "descendo", "estavel"].includes(d.tendencia)) return t("tend.indisp");
     const r = t("tend." + d.tendencia);
+    // A direcao vem das ultimas horas; a variacao em 24 h entra depois, como contexto.
+    if (d.taxa_m3s_por_hora != null && d.variacao_24h_m3s != null)
+      return t("tend.ambos", { r, h: comSinal(d.taxa_m3s_por_hora), d: comSinal(d.variacao_24h_m3s) });
     if (d.variacao_24h_m3s != null) return t("tend.24h", { r, v: comSinal(d.variacao_24h_m3s) });
     if (d.taxa_m3s_por_hora != null) return t("tend.hora", { r, v: comSinal(d.taxa_m3s_por_hora) });
     return r;

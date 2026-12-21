@@ -290,7 +290,9 @@ def calcular(serie):
         if janela_h >= 1:
             taxa = (ult["v"] - ref["v"]) / janela_h
 
-    equiv24 = var24 if var24 is not None else (taxa * 24 if taxa is not None else None)
+    # A direcao vem das ultimas horas: depois de um pico, o rio pode estar descendo ha horas
+    # e ainda estar bem acima de 24 h atras. A variacao em 24 h so decide quando falta a recente.
+    equiv24 = taxa * 24 if taxa is not None else var24
     if equiv24 is None:
         tend = None
     elif equiv24 > 150:
