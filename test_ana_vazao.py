@@ -81,9 +81,10 @@ class FonteReserva(unittest.TestCase):
     def test_chuva_da_estacao_rio_acima(self):
         self.assertEqual(a.resumir_montante(a.ler_xml_reserva(XML_RESERVA))["chuva_24h_mm"], 0.4)
 
-    def _com(self, principal, reserva):
+    def _com(self, principal, reserva, copel=AssertionError("nao devia chamar a Copel")):
         with mock.patch.object(a, "buscar_com_fallback", side_effect=principal), \
-             mock.patch.object(a, "buscar_reserva", side_effect=reserva), mock.patch("sys.stderr"):
+             mock.patch.object(a, "buscar_reserva", side_effect=reserva), \
+             mock.patch.object(a, "buscar_copel", side_effect=copel), mock.patch("sys.stderr"):
             return a.buscar_vazao(datetime(2026, 12, 16, 18, tzinfo=a.BRT))
 
     def test_principal_no_ar_nao_usa_a_reserva(self):
@@ -92,9 +93,94 @@ class FonteReserva(unittest.TestCase):
     def test_principal_fora_usa_a_reserva(self):
         self.assertEqual(self._com(OSError("503"), lambda e, d: ["y"]), (["y"], "RESERVA"))
 
-    def test_as_duas_fora_da_erro(self):
+    def test_as_duas_da_ana_fora_usa_a_copel(self):
+        self.assertEqual(self._com(OSError("503"), OSError("fora"), lambda: ["z"]), (["z"], "COPEL"))
+
+    def test_as_tres_fora_da_erro(self):
         with self.assertRaises(Exception):
-            self._com(OSError("503"), OSError("fora"))
+            self._com(OSError("503"), OSError("fora"), OSError("copel fora"))
+
+
+# Trecho real da janela do Hotel Cataratas na pagina da Copel (20/12/2026), com uma linha sem leitura.
+TABELA_COPEL = """<tr><td>20/12/26 21h</td><td>3,272</td><td>6.990</td></tr>
+<tr><td>20/12/26 20h</td><td>3,307</td><td>7.130</td></tr>
+<tr><td>20/12/26 19h</td><td>s/l</td><td>s/l</td></tr>
+<tr><td>19/12/26 21h</td><td>2,600</td><td>4.390</td></tr>"""
+
+
+class FonteCopel(unittest.TestCase):
+    def test_le_a_tabela_no_formato_da_ana(self):
+        itens = a.ler_tabela_copel(TABELA_COPEL)
+        self.assertEqual(itens[0]["Data_Hora_Medicao"], "2026-12-20 21:00:00")
+        self.assertEqual((itens[0]["Vazao_Adotada"], itens[0]["Cota_Adotada"]), (6990.0, 327.2))
+
+    def test_linha_sem_leitura_fica_fora_da_serie(self):
+        serie = a.ler_serie(a.ler_tabela_copel(TABELA_COPEL))
+        self.assertEqual([p["v"] for p in serie], [4390.0, 7130.0, 6990.0])
+
+    def test_calcula_24h_e_nao_inventa_a_qualidade(self):
+        ult, var24, _, _, tend, qual = a.calcular(a.ler_serie(a.ler_tabela_copel(TABELA_COPEL)))
+        self.assertEqual((ult["v"], var24, tend, qual), (6990.0, 2600.0, "subindo", "desconhecida"))
+
+
+class LancamentoManual(unittest.TestCase):
+    AGORA = datetime(2026, 12, 20, 21, 20, tzinfo=a.BRT)
+
+    def setUp(self):
+        import json, tempfile
+        from pathlib import Path
+        self.dir = tempfile.TemporaryDirectory()
+        self.saida = Path(self.dir.name) / "vazao.json"
+        self.saida.write_text(json.dumps({
+            "medicao": "2026-12-20T18:00:00-03:00", "range_usado": "DIAS_30", "montante": {"nome": "Porto Capanema"},
+            "serie": [{"t": "2026-12-19T21:00:00-03:00", "v": 4400.0}, {"t": "2026-12-20T18:00:00-03:00", "v": 7367.0}],
+        }), encoding="utf-8")
+        self.p = mock.patch.object(a, "SAIDA", self.saida); self.p.start()
+
+    def tearDown(self):
+        self.p.stop(); self.dir.cleanup()
+
+    def lido(self):
+        import json
+        return json.loads(self.saida.read_text(encoding="utf-8"))
+
+    def test_grava_com_tendencia_e_marca_como_manual(self):
+        with mock.patch("sys.stdout"):
+            a.lancar_manual(6990, "20/12/2026 21", agora=self.AGORA)
+        d = self.lido()
+        self.assertEqual((d["vazao_m3s"], d["medicao"], d["qualidade"], d["range_usado"]),
+                         (6990.0, "2026-12-20T21:00:00-03:00", "manual", "MANUAL"))
+        self.assertEqual(d["variacao_24h_m3s"], 2590.0)
+        self.assertEqual(d["montante"], {"nome": "Porto Capanema"})
+        self.assertEqual(len(d["serie"]), 3)
+
+    def test_sem_hora_usa_a_hora_cheia_atual(self):
+        with mock.patch("sys.stdout"):
+            a.lancar_manual(6990, None, agora=self.AGORA)
+        self.assertEqual(self.lido()["medicao"], "2026-12-20T21:00:00-03:00")
+
+    def test_recusa_hora_anterior_a_ultima_publicada(self):
+        with self.assertRaises(SystemExit):
+            a.lancar_manual(6990, "20/12/2026 17", agora=self.AGORA)
+
+    def test_recusa_valor_absurdo_e_hora_no_futuro(self):
+        with self.assertRaises(SystemExit):
+            a.lancar_manual(69900000, None, agora=self.AGORA)
+        with self.assertRaises(SystemExit):
+            a.lancar_manual(6990, "21/12/2026 09", agora=self.AGORA)
+
+    def test_entende_o_numero_como_a_pessoa_digita(self):
+        for txt, v in [("6990", 6990), ("6.990", 6990), ("6990,5", 6990.5), ("6.990,5", 6990.5),
+                       ("6990.5", 6990.5), (" 12.300 m3/s", 12300)]:
+            self.assertEqual(a.ler_vazao_digitada(txt), v, txt)
+        with self.assertRaises(SystemExit):
+            a.ler_vazao_digitada("abc")
+
+    def test_robo_nao_troca_o_manual_por_leitura_mais_antiga(self):
+        with mock.patch("sys.stdout"):
+            a.lancar_manual(6990, "20/12/2026 21", agora=self.AGORA)
+        self.assertEqual(a.lancamento_manual_mais_novo(datetime(2026, 12, 20, 20, tzinfo=a.BRT)), "20/12 21:00")
+        self.assertIsNone(a.lancamento_manual_mais_novo(datetime(2026, 12, 20, 21, tzinfo=a.BRT)))
 
 
 if __name__ == "__main__":

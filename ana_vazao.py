@@ -14,8 +14,11 @@ Suposicoes que ainda nao foram confirmadas com a ANA:
   - Data_Hora_Medicao vem no horario de Brasilia.
   - Os valores de RANGES alem de HORA_2 (que funcionou) existem na API.
 """
+import html
+import http.cookiejar
 import json
 import os
+import re
 import socket
 import sys
 import urllib.error
@@ -56,6 +59,8 @@ ESTACAO_MONTANTE = os.environ.get("ESTACAO_MONTANTE", "65987000")
 NOME_MONTANTE = os.environ.get("NOME_MONTANTE", "Porto Capanema")
 # Servico publico da propria ANA, sem senha. So e usado quando o principal esta fora do ar.
 BASE_RESERVA = os.environ.get("ANA_BASE_RESERVA", "https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos")
+# Ultimo recurso: a mesma estacao na pagina publica de monitoramento da Copel.
+URL_COPEL = os.environ.get("URL_COPEL", "https://www.copel.com/mhbweb/paginas/bacia-iguacu.jsf")
 CACHE = HERE / ".token_cache.json"
 LOG = HERE / "erro.log"
 
@@ -172,13 +177,77 @@ def buscar_reserva(estacao, agora):
         return ler_xml_reserva(r.read())
 
 
+def _num_br(x):
+    """'6.990' -> 6990.0 e '3,272' -> 3.272; 's/l' (sem leitura) -> None."""
+    try:
+        return float(x.replace(".", "").replace(",", "."))
+    except (AttributeError, ValueError):
+        return None
+
+
+def ler_tabela_copel(texto):
+    """Linhas 'dd/mm/aa HHh | regua (m) | vazao (m3/s)' da janela da estacao, no formato da ANA.
+
+    A Copel arredonda a vazao (de 10 em 10) e nao informa a qualidade da leitura.
+    A regua vem em metros; a cota da ANA e a mesma medida em centimetros.
+    """
+    plano = re.sub(r"(\|\s*)+", "|", re.sub(r"<[^>]+>", "|", html.unescape(texto)))
+    itens = []
+    for dh, regua, vazao in re.findall(r"(\d\d/\d\d/\d\d \d\dh)\s*\|\s*([\d.,/sl*]+)\s*\|\s*([\d.,/sl*]+)", plano):
+        t = datetime.strptime(dh, "%d/%m/%y %Hh")
+        cota = _num_br(regua)
+        itens.append({
+            "Data_Hora_Medicao": t.strftime("%Y-%m-%d %H:%M:%S"), "Vazao_Adotada": _num_br(vazao),
+            "Cota_Adotada": None if cota is None else round(cota * 100, 1), "Vazao_Adotada_Status": "",
+        })
+    return itens
+
+
+def buscar_copel():
+    """Tabela do Hotel Cataratas na pagina de monitoramento da Copel (ultimos 3 dias).
+
+    A pagina e JSF: primeiro abre, depois "clica" na estacao e pede o conteudo da janela,
+    como o navegador faz.
+    """
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    opener.addheaders = [("User-Agent", UA)]
+    ajax = {"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"}
+
+    def post(dados):
+        req = urllib.request.Request(URL_COPEL, urllib.parse.urlencode(dados).encode(), ajax)
+        with opener.open(req, timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+
+    with opener.open(URL_COPEL, timeout=60) as r:
+        pagina = r.read().decode("utf-8", "replace")
+    estacao = html.unescape(re.search(r'id="([^"]+)"[^>]*>\s*Hotel Cataratas', pagina).group(1))
+    estado = html.unescape(re.search(r'name="javax.faces.ViewState"[^>]*value="([^"]+)"', pagina).group(1))
+    r1 = post({"javax.faces.partial.ajax": "true", "javax.faces.source": estacao, "javax.faces.partial.execute": estacao,
+               estacao: estacao, "form": "form", "javax.faces.ViewState": estado})
+    m = re.search(r"ViewState[^>]*><!\[CDATA\[([^\]]+)", r1)
+    estado = m.group(1) if m else estado
+    form = re.search(r'id="([^"]+):janela_title"[^>]*>Hotel Cataratas', pagina).group(1)
+    janela = form + ":janela"
+    r2 = post({"javax.faces.partial.ajax": "true", "javax.faces.source": janela, "javax.faces.partial.execute": janela,
+               "javax.faces.partial.render": janela, janela: janela, janela + "_contentLoad": "true", form: form,
+               "javax.faces.ViewState": estado})
+    itens = ler_tabela_copel(r2)
+    if not itens:
+        raise RuntimeError("A pagina da Copel nao trouxe a tabela do Hotel Cataratas")
+    return itens
+
+
 def buscar_vazao(agora):
-    """Fonte principal; se ela falhar por qualquer motivo, a reserva."""
+    """Fonte principal; se falhar, o servico publico da ANA; se tambem falhar, a pagina da Copel."""
     try:
         return buscar_com_fallback(agora.strftime("%Y-%m-%d"))
     except Exception as e:
         print("Fonte principal fora (%s: %s); usando a reserva." % (type(e).__name__, e), file=sys.stderr)
+    try:
         return buscar_reserva(ESTACAO, agora), "RESERVA"
+    except Exception as e:
+        print("Reserva da ANA fora (%s: %s); usando a Copel." % (type(e).__name__, e), file=sys.stderr)
+    return buscar_copel(), "COPEL"
 
 
 def numero(x):
@@ -265,7 +334,7 @@ def resumir_montante(itens):
 def buscar_montante(agora, rng):
     # Se a estacao rio acima falhar, o painel so fica sem esse dado; a vazao das Cataratas segue normal.
     try:
-        if rng == "RESERVA":
+        if rng in ("RESERVA", "COPEL"):
             return resumir_montante(buscar_reserva(ESTACAO_MONTANTE, agora))
         return resumir_montante(buscar_itens(obter_token(), "DIAS_2", agora.strftime("%Y-%m-%d"), ESTACAO_MONTANTE))
     except Exception as e:
@@ -304,7 +373,76 @@ def main():
     serie = ler_serie(itens)
     if not serie:
         raise RuntimeError("A resposta nao trouxe nenhuma vazao valida")
+    manual = lancamento_manual_mais_novo(serie[-1]["t"])
+    if manual:
+        print("Mantido o lancamento manual de %s: a fonte ainda nao tem leitura desse horario." % manual)
+        return
+    gravar(serie, rng, agora, buscar_montante(agora, rng))
+
+
+def lancamento_manual_mais_novo(ultima_da_fonte):
+    """Horario do lancamento manual publicado, se for mais novo que a leitura que a fonte trouxe."""
+    try:
+        d = json.loads(SAIDA.read_text(encoding="utf-8"))
+        t = datetime.fromisoformat(d["medicao"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if d.get("range_usado") == "MANUAL" and t > ultima_da_fonte:
+        return t.strftime("%d/%m %H:%M")
+    return None
+
+
+def lancar_manual(vazao, quando=None, agora=None):
+    """Grava uma leitura informada a mao pelo administrador.
+
+    Usa o historico ja publicado para calcular a variacao em 24 h e a tendencia.
+    Quando o robo voltar a buscar a ANA, a leitura oficial do mesmo horario substitui esta.
+    """
+    agora = agora or datetime.now(BRT)
+    if not 50 <= vazao <= 60000:
+        raise SystemExit("Vazao fora do esperado (%s m3/s). Confira o numero." % vazao)
+    if quando:
+        t = datetime.strptime(quando.strip(), "%d/%m/%Y %H:%M" if ":" in quando else "%d/%m/%Y %H").replace(tzinfo=BRT)
+    else:
+        t = agora.replace(minute=0, second=0, microsecond=0)
+    if t > agora + timedelta(minutes=10):
+        raise SystemExit("A data e hora informada (%s) esta no futuro." % t.strftime("%d/%m/%Y %H:%M"))
+    try:
+        anterior = json.loads(SAIDA.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        anterior = {}
+    pontos = {}
+    for p in anterior.get("serie") or []:
+        try:
+            pt = datetime.fromisoformat(p["t"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        pontos[pt] = {"t": pt, "v": p["v"], "status": "", "cota": None, "atualizado": None}
+    if pontos and max(pontos) > t:
+        raise SystemExit("Ja existe leitura mais nova publicada (%s). Informe uma hora igual ou posterior."
+                         % max(pontos).strftime("%d/%m/%Y %H:%M"))
+    pontos[t] = {"t": t, "v": float(vazao), "status": "", "cota": None, "atualizado": None}
+    serie = [pontos[k] for k in sorted(pontos) if k <= t]
+    gravar(serie, "MANUAL", agora, anterior.get("montante"), qualidade="manual")
+
+
+def ler_vazao_digitada(texto):
+    """Aceita '6990', '6.990', '6990,5', '6.990,5' e '6990.5'."""
+    m = re.search(r"\d[\d.,]*", texto or "")
+    s = m.group(0).rstrip(".,") if m else ""
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+        s = s.replace(".", "")
+    try:
+        return float(s)
+    except ValueError:
+        raise SystemExit("Vazao invalida: %r. Digite so o numero, por exemplo 6990." % texto)
+
+
+def gravar(serie, rng, agora, montante, qualidade=None):
     ult, var24, taxa, janela_h, tend, qual = calcular(serie)
+    qual = qualidade or qual
     saida = {
         "estacao": ESTACAO,
         "nome": NOME,
@@ -321,7 +459,7 @@ def main():
         "range_usado": rng,
         "gerado_em": agora.isoformat(timespec="seconds"),
         "atraso_min": int((agora - ult["t"]).total_seconds() // 60),
-        "montante": buscar_montante(agora, rng),
+        "montante": montante,
         "serie": mesclar_serie(serie_publicada(), [{"t": p["t"].isoformat(), "v": p["v"]} for p in serie]),
     }
     tmp = SAIDA.with_suffix(SAIDA.suffix + ".tmp")
@@ -334,6 +472,12 @@ def main():
 
 
 if __name__ == "__main__":
+    # python ana_vazao.py --manual 6990 ["20/12/2026 21"]  -> leitura informada pelo administrador
+    if len(sys.argv) > 1 and sys.argv[1] == "--manual":
+        if len(sys.argv) < 3:
+            raise SystemExit('Uso: python ana_vazao.py --manual VAZAO ["dd/mm/aaaa HH"]')
+        lancar_manual(ler_vazao_digitada(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 and sys.argv[3].strip() else None)
+        sys.exit(0)
     try:
         main()
     except SystemExit:

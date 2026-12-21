@@ -1,0 +1,54 @@
+name: Lancar vazao manualmente
+
+# So para o administrador: o GitHub so mostra o botao "Run workflow" a quem pode alterar o repositorio.
+# Use quando a ANA e a Copel estiverem fora. Quando o robo voltar a ler a ANA, a leitura oficial
+# do mesmo horario substitui esta, e o site deixa de mostrar "Informada manualmente".
+on:
+  workflow_dispatch:
+    inputs:
+      vazao:
+        description: "Vazao em m3/s (ex.: 6990)"
+        required: true
+      data_hora:
+        description: "Data e hora da leitura (ex.: 20/12/2026 21). Vazio = hora atual"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lancar-manual
+  cancel-in-progress: false
+
+jobs:
+  lancar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gravar e publicar
+        env:
+          VAZAO: ${{ inputs.vazao }}
+          DATA_HORA: ${{ inputs.data_hora }}
+        run: |
+          python ana_vazao.py --manual "$VAZAO" "$DATA_HORA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vazao.json
+          git commit -q -m "Vazao lancada manualmente: $VAZAO m3/s"
+          # O robo pode ter publicado no meio: tenta de novo sobre a versao mais nova.
+          for tentativa in 1 2 3; do
+            git push -q && exit 0
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard "origin/$GITHUB_REF_NAME"
+            python ana_vazao.py --manual "$VAZAO" "$DATA_HORA"
+            git add vazao.json
+            git commit -q -m "Vazao lancada manualmente: $VAZAO m3/s"
+          done
+          exit 1

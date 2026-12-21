@@ -567,6 +567,10 @@
 
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--linha); color: var(--tinta-2); font-size: .9375rem; max-width: 72ch; }
   footer p { margin: 0 0 8px; }
+  .autor-selos { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+  .foto-autor { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--linha); }
+  .cadastur img { display: block; width: 96px; height: 64px; border-radius: 6px; border: 2px solid var(--linha); }
+  footer .cadastur::after { content: none; }
   .estado { color: var(--tinta-2); }
 </style>
 </head>
@@ -745,6 +749,10 @@
     <p class="estado" id="estado"></p>
     <p id="rodape"></p>
     <p><strong data-i18n="credito.autor"></strong> <span data-i18n="credito.uso"></span></p>
+    <div class="autor-selos">
+      <img class="foto-autor" src="foto-denis.jpg" alt="Denis Bonfin Rovigatti" width="64" height="64" loading="lazy">
+      <a class="cadastur" href="cadastur.jpg" target="_blank" rel="noopener"><img src="cadastur-mini.jpg" alt="Certificado Cadastur de guia de turismo" data-i18n-alt="credito.cadastur" width="96" height="64" loading="lazy"></a>
+    </div>
     <p><strong data-i18n="credito.contato"></strong> <a href="https://wa.me/5545998411964" target="_blank" rel="noopener">WhatsApp +55 45 99841-1964</a>, <a href="https://reservastech.com.br" target="_blank" rel="noopener">reservastech.com.br</a></p>
     <p data-i18n="privacidade"></p>
   </footer>

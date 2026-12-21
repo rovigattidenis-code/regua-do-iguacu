@@ -162,7 +162,7 @@
     return t("atraso.dias", { n: Math.floor(min / 1440) });
   }
 
-  const qualidade = (q) => t("qual." + (["ok", "suspeita", "ruim"].includes(q) ? q : "desconhecida"));
+  const qualidade = (q) => t("qual." + (["ok", "suspeita", "ruim", "manual"].includes(q) ? q : "desconhecida"));
 
   const piscinas = (v) => v / M3_POR_PISCINA;
 
