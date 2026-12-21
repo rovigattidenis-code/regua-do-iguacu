@@ -51,14 +51,11 @@ jobs:
               echo "Tentativa $tentativa falhou."
               sleep 60
             done
-            if [ "$ok" = 1 ]; then falhas=0; else falhas=$((falhas + 1)); fi
-            # Em 20/12 uma maquina do GitHub perdeu o acesso a ANA por horas, enquanto outras
-            # alcancavam normalmente. Apos 3 ciclos sem sucesso, encerra: o passo seguinte
-            # dispara uma execucao nova, que roda em outra maquina.
-            if [ "$falhas" -ge 3 ]; then
-              echo "3 ciclos seguidos sem dados; reiniciando em outra maquina."
-              break
-            fi
+            # A ANA recusa algumas maquinas do GitHub e aceita outras (20/12). Um ciclo que so
+            # conseguiu a Copel (arredondada, sem qualidade e sem a estacao rio acima) conta como
+            # falha desta maquina, mas o dado dela e publicado normalmente logo abaixo.
+            fonte=$(python -c "import json; print(json.load(open('vazao.json', encoding='utf-8')).get('range_usado', ''))" 2>/dev/null)
+            if [ "$ok" = 1 ] && [ "$fonte" != "COPEL" ]; then falhas=0; else falhas=$((falhas + 1)); fi
             git add vazao.json
             if ! git diff --cached --quiet; then
               git commit -q -m "Atualiza dados de vazao"
@@ -69,6 +66,12 @@ jobs:
                 git rebase --abort
                 git reset -q --hard "origin/$GITHUB_REF_NAME"
               fi
+            fi
+            # Apos 3 ciclos seguidos sem a ANA, encerra: o passo seguinte dispara uma execucao
+            # nova, que roda em outra maquina.
+            if [ "$falhas" -ge 3 ]; then
+              echo "3 ciclos seguidos sem a ANA (ultima fonte: ${fonte:-nenhuma}); reiniciando em outra maquina."
+              break
             fi
             [ "$(date +%s)" -ge "$fim" ] && break
             sleep 600
