@@ -5,16 +5,22 @@
  "vazao_m3s": 3449.5,
  "cota": 223.5,
  "medicao": "2026-12-23T03:00:00-03:00",
- "atualizado_ana": null,
- "qualidade": "desconhecida",
+ "atualizado_ana": "2026-12-23 03:15:10.98",
+ "qualidade": "ok",
  "variacao_24h_m3s": 248.1,
  "taxa_m3s_por_hora": -138.6,
  "janela_taxa_horas": 6.0,
  "tendencia": "descendo",
- "range_usado": "RESERVA",
- "gerado_em": "2026-12-23T04:01:24-03:00",
- "atraso_min": 61,
- "montante": null,
+ "range_usado": "DIAS_30",
+ "gerado_em": "2026-12-23T04:13:17-03:00",
+ "atraso_min": 73,
+ "montante": {
+  "estacao": "65987000",
+  "nome": "Porto Capanema",
+  "chuva_24h_mm": 0.0,
+  "vazao_m3s": 3536.22,
+  "medicao": "2026-12-23T03:00:00-03:00"
+ },
  "serie": [
   {
    "t": "2026-11-23T03:00:00-03:00",
