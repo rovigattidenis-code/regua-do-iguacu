@@ -118,17 +118,51 @@
   .compartilhar svg { flex: none; }
   .dica-atalho { flex-basis: 100%; margin: 0; color: var(--tinta-2); font-size: .9375rem; }
   .dica-atalho[hidden] { display: none; }
-  .idiomas { display: flex; gap: 4px; }
-  .bandeira {
+  .seletor {
     display: inline-flex;
-    padding: 4px;
-    border: 2px solid transparent;
-    background: transparent;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    border: 2px solid #e6edea;
+    border-radius: 8px;
+    background: #13362d;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1rem;
     cursor: pointer;
-    line-height: 0;
   }
-  .bandeira[aria-pressed="true"] { border-color: var(--tinta); }
-  .bandeira svg { display: block; width: 28px; height: 20px; }
+  .seletor svg { flex: none; color: #f1c232; }
+  .seletor:focus-within { outline: 3px solid #f1c232; outline-offset: 2px; }
+  .idioma {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-left: 1px solid #4d7267;
+    border-radius: 0 6px 6px 0;
+    background: #13362d;
+    color: #ffffff;
+    font: 500 1rem Barlow, system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .idioma:focus-visible { outline: none; }
+  .natal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 24px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #1f5a3a;
+    color: #ffffff;
+  }
+  .natal[hidden] { display: none; }
+  .natal img { flex: none; align-self: flex-end; width: 104px; height: 96px; }
+  .natal p { flex: 1; margin: 0; padding: 14px 0; }
+  @media (max-width: 480px) {
+    .natal { gap: 6px; padding: 0 6px; font-size: 1rem; line-height: 1.35; }
+    .natal img { width: 72px; height: 66px; }
+  }
+  .natal strong { display: block; font: 600 1.75rem/1.1 "Barlow Condensed", Barlow, sans-serif; }
 
   .topo {
     display: grid;
@@ -417,7 +451,7 @@
 
   /* Impressao em papel ou PDF: tira os botoes e deixa o QR, a marca e os creditos. */
   @media print {
-    .acoes-topo, .idiomas, .dica-atalho, .periodos, .unidade, details, .simulacao, .registrar, .botao { display: none !important; }
+    .acoes-topo, .idiomas, .dica-atalho, .periodos, .unidade, details, .simulacao, .registrar, .botao, .natal { display: none !important; }
     body { background: #fff; color: #000; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     section, .topo { break-inside: avoid; }
@@ -596,21 +630,28 @@
   <div class="acoes-topo">
     <button type="button" class="atalho" id="atalho" data-i18n="atalho.botao">Criar atalho na tela</button>
   </div>
-  <nav class="idiomas" id="idiomas" data-i18n-aria="idioma.aria" aria-label="Idioma">
-    <button type="button" class="bandeira" data-lang="pt">
-      <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#009c3b"/><polygon points="14,2.5 25.5,10 14,17.5 2.5,10" fill="#ffdf00"/><circle cx="14" cy="10" r="4.4" fill="#002776"/><rect width="28" height="20" fill="none" stroke="#0004"/></svg>
-    </button>
-    <button type="button" class="bandeira" data-lang="en">
-      <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#b22234"><rect y="0" width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.16" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.39" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3c3b6e"/><rect width="28" height="20" fill="none" stroke="#0004"/></svg>
-    </button>
-    <button type="button" class="bandeira" data-lang="es">
-      <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#aa151b"/><rect y="5" width="28" height="10" fill="#f1bf00"/><rect width="28" height="20" fill="none" stroke="#0004"/></svg>
-    </button>
-    <button type="button" class="bandeira" data-lang="fr">
-      <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="9.34" height="20" fill="#0055a4"/><rect x="9.33" width="9.34" height="20" fill="#fff"/><rect x="18.66" width="9.34" height="20" fill="#ef4135"/><rect width="28" height="20" fill="none" stroke="#0004"/></svg>
-    </button>
+  <nav class="idiomas" id="idiomas">
+    <!-- "Language" fica em ingles de proposito: e a palavra que o turista estrangeiro procura. -->
+    <label class="seletor" for="idioma">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3.2 2.7 4.6 6 4.6 9.5s-1.4 6.8-4.6 9.5c-3.2-2.7-4.6-6-4.6-9.5s1.4-6.8 4.6-9.5z"/></svg>
+      <span lang="en">Language</span>
+    <select id="idioma" class="idioma" data-i18n-aria="idioma.aria" aria-label="Idioma">
+      <option value="pt" lang="pt-BR">Português</option>
+      <option value="en" lang="en">English</option>
+      <option value="es" lang="es">Español</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="it" lang="it">Italiano</option>
+    </select>
+    </label>
   </nav>
   <p class="dica-atalho" id="dica-atalho" role="status" hidden></p>
+  </div>
+
+  <div class="natal" id="natal" hidden>
+    <img src="tucano-natal.svg" alt="" width="104" height="96">
+    <p><strong data-i18n="natal.titulo">Feliz Natal!</strong> <span data-i18n="natal.texto"></span></p>
+    <img src="quati-natal.svg" alt="" width="104" height="96">
   </div>
 
   <div class="topo">
@@ -806,7 +847,7 @@
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
   const INTERVALO_MS = 10 * 60 * 1000;
-  const LOCALE = { pt: "pt-BR", en: "en", es: "es", fr: "fr" };
+  const LOCALE = { pt: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it" };
   let dados = null;
   let reguaDesenhada = false;
   let unidade = "m3";
@@ -847,12 +888,8 @@
     document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
     document.querySelectorAll("[data-i18n-aria]").forEach((n) => n.setAttribute("aria-label", t(n.dataset.i18nAria)));
     document.querySelectorAll("[data-i18n-alt]").forEach((n) => n.setAttribute("alt", t(n.dataset.i18nAlt)));
-    document.querySelectorAll(".bandeira").forEach((b) => {
-      const nome = window.ReguaIdiomas[b.dataset.lang]["idioma.nome"];
-      b.setAttribute("aria-label", nome);
-      b.title = nome;
-      b.setAttribute("aria-pressed", String(b.dataset.lang === P.idioma()));
-    });
+    $("idioma").value = P.idioma();
+    $("natal").hidden = !P.ehNatal(Date.now());
     // So os botoes do grafico: o planejador usa o mesmo estilo, mas tem os proprios rotulos.
     document.querySelectorAll("#periodos .periodo").forEach((b) => {
       b.textContent = P.nomePeriodo(Number(b.dataset.horas));
@@ -1581,11 +1618,11 @@
     espera = setTimeout(() => { if (dados) desenharGrafico(); }, 120);
   }).observe($("grafico"));
 
-  document.querySelectorAll(".bandeira").forEach((b) => b.addEventListener("click", () => {
-    guardar("regua.idioma", b.dataset.lang);
-    evento("idioma-" + b.dataset.lang);
-    trocarIdioma(b.dataset.lang);
-  }));
+  $("idioma").addEventListener("change", (e) => {
+    guardar("regua.idioma", e.target.value);
+    evento("idioma-" + e.target.value);
+    trocarIdioma(e.target.value);
+  });
   document.querySelectorAll("#periodos .periodo").forEach((b) => b.addEventListener("click", () => {
     horas = Number(b.dataset.horas);
     guardar("regua.horas", String(horas));

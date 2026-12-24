@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 10 312 288">
+  <!-- Ilustracao propria da Regua do Iguacu: tucano de bico amarelo num galho, com folhas da mata. -->
+  <path d="M-10 452c90-30 230-40 420-62" fill="none" stroke="#5b3a21" stroke-width="22" stroke-linecap="round"/>
+  <path d="M120 432c-10-25 0-50 25-60" fill="none" stroke="#5b3a21" stroke-width="10" stroke-linecap="round"/>
+  <style>
+    .cabeca { transform-origin: 236px 190px; animation: cabeca 7s ease-in-out infinite; }
+    .olho { transform-origin: 214px 142px; animation: piscar 5.2s linear infinite; }
+    @keyframes cabeca { 0%, 20%, 50%, 100% { transform: rotate(0); } 28%, 42% { transform: rotate(-6deg); } 60%, 72% { transform: rotate(4deg); } }
+    @keyframes piscar { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .cabeca, .olho { animation: none; } }
+  </style>
+  <path d="M262 330l42 150 30-8-40-146z" fill="#111"/>
+  <path d="M206 150c80-14 130 60 112 170-10 60-55 100-100 90-45-10-62-70-55-150 4-50 13-100 43-110z" fill="#141414"/>
+  <path d="M276 360c18 4 30 16 34 30-18 2-32-8-38-22z" fill="#d7261e"/>
+  <path d="M207 170c-26 14-34 60-22 100 12 30 40 34 55 12 14-22 12-70-4-95-8-14-18-20-29-17z" fill="#fff6cc"/>
+  <path d="M207 170c-26 14-34 60-22 100" fill="none" stroke="#ffd52e" stroke-width="7" stroke-linecap="round"/>
+  <g class="cabeca">
+  <circle cx="222" cy="150" r="48" fill="#141414"/>
+  <path d="M190 118c-60-22-140-16-182 38 0 14 6 22 14 26 50-24 110-30 172-22z" fill="#ffcf1f"/>
+  <path d="M194 160c-62-8-122-2-172 22 50 18 112 22 170 14z" fill="#f59e0b"/>
+  <path d="M8 156c8-12 20-20 36-24l6 42c-12 2-22 6-28 8-8-4-14-12-14-26z" fill="#141414"/>
+  <path d="M190 118c6 14 8 30 4 42" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+  <path d="M60 140c40-12 90-14 120-8" fill="none" stroke="#ffe680" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <g class="olho">
+  <circle cx="214" cy="142" r="17" fill="#f08a24"/>
+  <circle cx="214" cy="142" r="10" fill="#2f7fe0"/>
+  <circle cx="214" cy="142" r="5.5" fill="#0b0b0b"/>
+  <circle cx="211" cy="139" r="2" fill="#fff"/>
+  </g>
+  <path d="M226 410l-6 32m22-34l-2 34" stroke="#6d6d6d" stroke-width="7" stroke-linecap="round"/>
+  <!-- Gorro de Natal -->
+  <path d="M186 112c14-50 62-82 104-54 14 10 18 26 14 44-14-12-26-14-36-8 4 10 6 18 6 28z" fill="#d7261e"/>
+  <path d="M182 120c30-18 66-16 94 6" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="298" cy="108" r="14" fill="#fff"/>
+  </g>
+</svg>

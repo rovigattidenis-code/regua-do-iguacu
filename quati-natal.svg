@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 288">
+  <!-- Ilustracao propria da Regua do Iguacu: quati de cauda anelada, com gorro de Natal. -->
+  <style>
+    .cauda { transform-origin: 236px 290px; animation: cauda 2.6s ease-in-out infinite alternate; }
+    .cabeca { transform-origin: 176px 190px; animation: cabeca 6s ease-in-out infinite; }
+    .nariz { transform-origin: 90px 160px; animation: farejar 6s ease-in-out infinite; }
+    .olho { transform-origin: 143px 132px; animation: piscar 4.6s linear infinite; }
+    @keyframes cauda { from { transform: rotate(-8deg); } to { transform: rotate(1.5deg); } }
+    @keyframes cabeca { 0%, 55%, 100% { transform: rotate(0); } 65%, 85% { transform: rotate(5deg); } }
+    @keyframes farejar { 0%, 64%, 84%, 100% { transform: rotate(0); } 68%, 76% { transform: rotate(4deg); } 72%, 80% { transform: rotate(-3deg); } }
+    @keyframes piscar { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .cauda, .cabeca, .nariz, .olho { animation: none; } }
+  </style>
+  <g class="cauda" fill="none">
+    <path d="M236 300c44-50 48-110 30-160-8-24-4-44 12-62" stroke="#b06f3c" stroke-width="36" stroke-linecap="round"/>
+    <path d="M236 300c44-50 48-110 30-160-8-24-4-44 12-62" stroke="#4a2c18" stroke-width="36" stroke-dasharray="17 21" stroke-dashoffset="-14"/>
+  </g>
+  <path d="M136 176c-22 30-34 74-34 124h152c2-66-24-124-66-140z" fill="#a4632f"/>
+  <path d="M138 196c-16 28-22 64-20 104h62c2-46-10-86-42-104z" fill="#efd2a4"/>
+  <g class="cabeca">
+    <g class="nariz">
+      <path d="M150 100c-40 14-84 34-116 58-8 8-4 22 8 24 44 8 88 8 122-4z" fill="#8a5029"/>
+      <path d="M36 162c36 6 84 4 124-6l2 24c-36 10-80 8-120 2-10-2-14-12-6-20z" fill="#efd2a4"/>
+      <path d="M26 152c10-8 24-6 28 2 2 10-6 20-18 20-14 0-20-12-10-22z" fill="#141414"/>
+      <path d="M62 178c22 4 46 4 66 0" fill="none" stroke="#7a4622" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M176 76c38 0 60 28 58 62-2 36-32 58-68 54-32-4-46-26-42-58 4-34 22-58 52-58z" fill="#a4632f"/>
+    <path d="M124 146c20 10 34 24 42 46-28-2-44-18-42-46z" fill="#efd2a4"/>
+    <path d="M120 112c8-10 20-14 30-10-6 4-14 8-22 14z" fill="#fff6e0"/>
+    <path d="M136 156c10 6 22 4 30-4" fill="none" stroke="#fff6e0" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="144" cy="132" rx="20" ry="17" fill="#4a2c18"/>
+    <g class="olho">
+      <circle cx="143" cy="132" r="9" fill="#0b0b0b"/>
+      <circle cx="139" cy="128" r="3.2" fill="#fff"/>
+    </g>
+    <circle cx="212" cy="116" r="19" fill="#7a4622"/>
+    <circle cx="211" cy="118" r="10" fill="#efd2a4"/>
+    <!-- Gorro de Natal -->
+    <path d="M132 88c8-50 52-80 92-58 16 10 22 26 20 44-14-10-26-10-34-4 2 8 2 14 0 22z" fill="#d7261e"/>
+    <path d="M130 94c26-16 56-16 82-2" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="246" cy="80" r="14" fill="#fff"/>
+  </g>
+</svg>

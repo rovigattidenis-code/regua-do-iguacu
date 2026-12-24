@@ -8,27 +8,31 @@ test.afterEach(() => p.definirIdioma("pt"));
 
 test("todo texto do portugues existe nos outros idiomas", () => {
   const chaves = Object.keys(textos.pt);
-  for (const lang of ["en", "es", "fr"]) {
+  for (const lang of ["en", "es", "fr", "de", "it"]) {
     const faltam = chaves.filter((k) => !(k in textos[lang]));
     assert.deepStrictEqual(faltam, [], "faltam em " + lang);
     const sobram = Object.keys(textos[lang]).filter((k) => !(k in textos.pt));
     assert.deepStrictEqual(sobram, [], "sobram em " + lang);
+    // As variaveis {x} precisam ser as mesmas em todos os idiomas, senao o numero some da frase.
+    const vars = (s) => [...new Set(s.match(/\{\w+\}/g) || [])].sort();
+    for (const k of chaves) assert.deepStrictEqual(vars(textos[lang][k]), vars(textos.pt[k]), lang + " " + k);
   }
 });
 
 test("detectarIdioma usa o primeiro idioma conhecido do aparelho", () => {
   assert.strictEqual(p.detectarIdioma(["fr-CA", "en-US"]), "fr");
-  assert.strictEqual(p.detectarIdioma(["de-DE", "es-AR"]), "es");
+  assert.strictEqual(p.detectarIdioma(["de-DE", "es-AR"]), "de");
   assert.strictEqual(p.detectarIdioma(["pt-PT"]), "pt");
+  assert.strictEqual(p.detectarIdioma(["it-CH"]), "it");
 });
 
 test("idioma desconhecido cai no ingles", () => {
-  assert.strictEqual(p.detectarIdioma(["de-DE", "ja"]), "en");
+  assert.strictEqual(p.detectarIdioma(["zh-CN", "ja"]), "en");
   assert.strictEqual(p.detectarIdioma([]), "en");
 });
 
 test("definirIdioma ignora idioma que nao existe", () => {
-  assert.strictEqual(p.definirIdioma("de"), "pt");
+  assert.strictEqual(p.definirIdioma("ja"), "pt");
   assert.strictEqual(p.idioma(), "pt");
 });
 
@@ -82,4 +86,12 @@ test("mensagem do WhatsApp traz a leitura e o link", () => {
 
 test("link do WhatsApp codifica a mensagem", () => {
   assert.strictEqual(p.linkWhatsApp("a b&c"), "https://wa.me/?text=a%20b%26c");
+});
+
+test("mensagem de Natal aparece so de 24 a 26 de dezembro, no horario de Foz", () => {
+  assert.strictEqual(p.ehNatal(Date.parse("2026-12-23T23:59:00-03:00")), false);
+  assert.strictEqual(p.ehNatal(Date.parse("2026-12-24T00:00:00-03:00")), true);
+  assert.strictEqual(p.ehNatal(Date.parse("2026-12-26T23:59:00-03:00")), true);
+  assert.strictEqual(p.ehNatal(Date.parse("2026-12-27T00:00:00-03:00")), false);
+  assert.strictEqual(p.ehNatal(Date.parse("2027-12-25T12:00:00-03:00")), true);
 });

@@ -159,10 +159,10 @@ test("cada lado aponta o site oficial", () => {
 });
 
 test("textos do planejador so alertam, nunca proibem, em todos os idiomas", () => {
-  for (const lang of ["pt", "en", "es", "fr"]) {
+  for (const lang of ["pt", "en", "es", "fr", "de", "it"]) {
     for (const [k, v] of Object.entries(TEXTOS[lang])) {
       if (!k.startsWith("plan.")) continue;
-      assert.doesNotMatch(v, /evite|proibid|não vá|nao va|don't go|avoid|forbidden|prohibid|no vaya|n'allez pas|évitez|interdit/i, lang + " " + k);
+      assert.doesNotMatch(v, /evite|proibid|não vá|nao va|don't go|avoid|forbidden|prohibid|no vaya|n'allez pas|évitez|interdit|verboten|vermeiden|vietat|eviti|non vada/i, lang + " " + k);
     }
   }
 });

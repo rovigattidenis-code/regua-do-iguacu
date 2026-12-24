@@ -11,8 +11,8 @@
   const VALIDADE_RELATO_H = 12;
   const FUSO = "America/Sao_Paulo";
 
-  const IDIOMAS = ["pt", "en", "es", "fr"];
-  const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-AR", fr: "fr-FR" };
+  const IDIOMAS = ["pt", "en", "es", "fr", "de", "it"];
+  const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-AR", fr: "fr-FR", de: "de-DE", it: "it-IT" };
   let lang = "pt";
 
   function definirIdioma(l) {
@@ -80,9 +80,9 @@
   const rotuloSituacao = (s) => t("sit." + s);
 
   const num = (v, casas = 0) =>
-    new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: casas, minimumFractionDigits: casas }).format(v);
+    new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: casas, minimumFractionDigits: casas, useGrouping: "always" }).format(v);
   const comSinal = (v) =>
-    new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 0, signDisplay: "always" }).format(v);
+    new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 0, signDisplay: "always", useGrouping: "always" }).format(v);
 
   function nivel(v) {
     const vezes = v / VAZAO_MEDIA;
@@ -151,6 +151,12 @@
   const hora = (iso) =>
     new Intl.DateTimeFormat(LOCALE[lang], { timeZone: FUSO, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
   const formatarHora = (iso) => dia(iso) + ", " + hora(iso);
+
+  // Mensagem de Natal: aparece sozinha de 24 a 26 de dezembro, no horario de Foz, todos os anos.
+  function ehNatal(ms) {
+    const d = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(ms)).slice(5);
+    return d >= "12-24" && d <= "12-26";
+  }
 
   function horaLocal(iso) {
     return Number(new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", hourCycle: "h23" }).format(new Date(iso)));
@@ -544,7 +550,7 @@
     dia, hora, formatarHora, horaLocal, textoAtraso, qualidade, piscinas, formatarVazao, ritmo24h, recorteSerie,
     estadoAtracao, projecao, lerCSV, lerRelatos, textoCompartilhar, linkWhatsApp, textoMarca, linkInscricao,
     URL_CLIMA, resumoClima, sugestaoDia, nivelUV, faseLua, textoMontante, previsaoCurta, mensagemTuristas,
-    misturaAgua, aguaCritica, reguaMax, marcasRegua, linhasGrafico, PERIODOS, nomePeriodo, tituloPeriodo,
+    ehNatal, misturaAgua, aguaCritica, reguaMax, marcasRegua, linhasGrafico, PERIODOS, nomePeriodo, tituloPeriodo,
     planejarVisita, datasPlanejador, SITES_OFICIAIS,
   };
 });
