@@ -12,8 +12,8 @@
  "janela_taxa_horas": 6.0,
  "tendencia": "descendo",
  "range_usado": "DIAS_30",
- "gerado_em": "2026-12-25T06:59:55-03:00",
- "atraso_min": 59,
+ "gerado_em": "2026-12-25T07:10:00-03:00",
+ "atraso_min": 70,
  "montante": {
   "estacao": "65987000",
   "nome": "Porto Capanema",
