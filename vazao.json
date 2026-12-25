@@ -2,24 +2,20 @@
  "estacao": "65992502",
  "nome": "Hotel Cataratas",
  "fonte": "ANA / Copel",
- "vazao_m3s": 2270.0,
- "cota": 179.1,
- "medicao": "2026-12-25T05:00:00-03:00",
+ "vazao_m3s": 2140.0,
+ "cota": 173.7,
+ "medicao": "2026-12-25T06:00:00-03:00",
  "atualizado_ana": null,
  "qualidade": "desconhecida",
- "variacao_24h_m3s": -830.0,
- "taxa_m3s_por_hora": -110.0,
+ "variacao_24h_m3s": -860.0,
+ "taxa_m3s_por_hora": -120.0,
  "janela_taxa_horas": 6.0,
  "tendencia": "descendo",
  "range_usado": "COPEL",
- "gerado_em": "2026-12-25T06:06:46-03:00",
- "atraso_min": 66,
+ "gerado_em": "2026-12-25T06:16:52-03:00",
+ "atraso_min": 16,
  "montante": null,
  "serie": [
-  {
-   "t": "2026-11-25T05:00:00-03:00",
-   "v": 3302.6
-  },
   {
    "t": "2026-11-25T06:00:00-03:00",
    "v": 3198.6
@@ -2895,6 +2891,10 @@
   {
    "t": "2026-12-25T05:00:00-03:00",
    "v": 2270.0
+  },
+  {
+   "t": "2026-12-25T06:00:00-03:00",
+   "v": 2140.0
   }
  ]
 }
