@@ -4,6 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Régua do Iguaçu</title>
+<link rel="canonical" href="https://reguadoiguacu.com.br/regua/">
+<script>
+  // O endereco antigo (GitHub Pages) leva ao dominio novo. Se o dominio nao responder em 4 s,
+  // a pagina antiga continua abrindo normalmente, como reserva.
+  (function () {
+    var ANTIGO = "rovigattidenis-code.github.io", NOVO = "https://reguadoiguacu.com.br/regua/";
+    if (location.hostname !== ANTIGO) return;
+    window.goatcounter = { no_onload: true };
+    var fim = false;
+    function ficar() {
+      if (fim) return;
+      fim = true;
+      if (window.goatcounter.count) window.goatcounter.count();
+      else window.goatcounter.no_onload = false;
+    }
+    setTimeout(ficar, 4000);
+    fetch(NOVO + "icone-32.png?t=" + Date.now(), { mode: "no-cors", cache: "no-store" }).then(function () {
+      if (fim) return;
+      fim = true;
+      var q = new URLSearchParams(location.search);
+      q.set("mudou", "1");
+      try { var l = localStorage.getItem("regua.idioma"); if (l) q.set("idioma", l); } catch (e) {}
+      location.replace(NOVO + "?" + q + location.hash);
+    }).catch(ficar);
+  })();
+</script>
 <meta name="description" content="Vazão do Rio Iguaçu na estação Hotel Cataratas, comparada com a média.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
@@ -15,9 +41,9 @@
 <meta property="og:site_name" content="Régua do Iguaçu">
 <meta property="og:title" content="Régua do Iguaçu">
 <meta property="og:description" content="Vazão do Rio Iguaçu ao vivo, previsão do tempo e situação de cada atração. Toque para abrir.">
-<meta property="og:url" content="https://rovigattidenis-code.github.io/regua-do-iguacu/">
-<meta property="og:image" content="https://rovigattidenis-code.github.io/regua-do-iguacu/og-cataratas.jpg">
-<meta property="og:image:secure_url" content="https://rovigattidenis-code.github.io/regua-do-iguacu/og-cataratas.jpg">
+<meta property="og:url" content="https://reguadoiguacu.com.br/regua/">
+<meta property="og:image" content="https://reguadoiguacu.com.br/regua/og-cataratas.jpg">
+<meta property="og:image:secure_url" content="https://reguadoiguacu.com.br/regua/og-cataratas.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -145,6 +171,9 @@
     cursor: pointer;
   }
   .idioma:focus-visible { outline: none; }
+  .mudou { margin: 0 0 24px; padding: 14px 20px; border-radius: 12px; background: #f1c232; color: #2b2100; }
+  .mudou[hidden] { display: none; }
+  .mudou strong { display: block; font: 600 1.5rem/1.1 "Barlow Condensed", Barlow, sans-serif; }
   .natal {
     display: flex;
     align-items: center;
@@ -451,7 +480,7 @@
 
   /* Impressao em papel ou PDF: tira os botoes e deixa o QR, a marca e os creditos. */
   @media print {
-    .acoes-topo, .idiomas, .dica-atalho, .periodos, .unidade, details, .simulacao, .registrar, .botao, .natal { display: none !important; }
+    .acoes-topo, .idiomas, .dica-atalho, .periodos, .unidade, details, .simulacao, .registrar, .botao, .natal, .mudou { display: none !important; }
     body { background: #fff; color: #000; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     section, .topo { break-inside: avoid; }
@@ -648,6 +677,11 @@
   <p class="dica-atalho" id="dica-atalho" role="status" hidden></p>
   </div>
 
+  <div class="mudou" id="mudou" role="status" hidden>
+    <strong data-i18n="mudou.titulo"></strong>
+    <span data-i18n="mudou.texto"></span>
+  </div>
+
   <div class="natal" id="natal" hidden>
     <img src="tucano-natal.svg" alt="" width="104" height="96">
     <p><strong data-i18n="natal.titulo">Feliz Natal!</strong> <span data-i18n="natal.texto"></span></p>
@@ -676,11 +710,11 @@
     </div>
     <div class="coluna-regua">
       <div class="regua" id="regua" role="img"></div>
-      <a class="qr" href="https://rovigattidenis-code.github.io/regua-do-iguacu/?ref=qrcode">
+      <a class="qr" href="https://reguadoiguacu.com.br/regua/?ref=qrcode">
         <img src="qrcode.svg" width="112" height="112" alt="QR code com o link da Régua do Iguaçu" data-i18n-alt="qr.alt">
         <span>
           <span data-i18n="qr.texto">Aponte a câmera do celular para abrir a Régua do Iguaçu.</span>
-          <small>rovigattidenis-code.github.io/regua-do-iguacu</small>
+          <small>reguadoiguacu.com.br/regua</small>
         </span>
       </a>
     </div>
@@ -1023,7 +1057,7 @@
 
     el("polyline", { points: pontos.join(" "), fill: "none", stroke: "var(--agua)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
     // Marca d'agua: em telas estreitas vai em duas linhas (nome e endereco; hora da leitura).
-    const marca = P.textoMarca(dados, "rovigattidenis-code.github.io/regua-do-iguacu");
+    const marca = P.textoMarca(dados, "reguadoiguacu.com.br/regua");
     const partes = marca.split(", ");
     const linhasMarca = linhasMarcaN === 2 ? [partes.slice(0, 2).join(", "), partes.slice(2).join(", ")] : [marca];
     linhasMarca.forEach((texto, i) => {
@@ -1483,7 +1517,7 @@
     c.fillStyle = "#e6edea"; c.font = "600 40px Barlow, sans-serif";
     c.fillText("Régua do Iguaçu", M + 200, qy + 60);
     c.fillStyle = "#a9bdb6"; c.font = "500 30px Barlow, sans-serif";
-    c.fillText("rovigattidenis-code.github.io/regua-do-iguacu", M + 200, qy + 110);
+    c.fillText("reguadoiguacu.com.br/regua", M + 200, qy + 110);
     c.fillText(t("card.rodape"), M + 200, qy + 155);
 
     const final = document.createElement("canvas");
@@ -1701,6 +1735,15 @@
 
   const horasGuardadas = Number(guardado("regua.horas"));
   if (P.PERIODOS.includes(horasGuardadas)) horas = horasGuardadas;
+  // Quem veio do endereco antigo: mostra o aviso uma vez, traz o idioma escolhido la e limpa o link.
+  const pedido = new URLSearchParams(location.search);
+  if (pedido.has("mudou")) {
+    $("mudou").hidden = false;
+    if (!guardado("regua.idioma") && P.IDIOMAS.includes(pedido.get("idioma"))) guardar("regua.idioma", pedido.get("idioma"));
+    pedido.delete("mudou");
+    pedido.delete("idioma");
+    history.replaceState(null, "", location.pathname + (pedido.size ? "?" + pedido : "") + location.hash);
+  }
   P.definirIdioma(guardado("regua.idioma") || P.detectarIdioma(navigator.languages || [navigator.language]));
   aplicarTextos();
   carregar();
