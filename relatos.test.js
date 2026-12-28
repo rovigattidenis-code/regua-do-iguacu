@@ -113,3 +113,20 @@ test("local fora da lista vira Outro, mantendo o lado", () => {
   assert.strictEqual(r.local, "outro");
   assert.strictEqual(r.lado, "AR");
 });
+
+test("a projecao segue o sentido das ultimas horas, o mesmo do topo", () => {
+  const d = { vazao_m3s: 2381, tendencia: "subindo", taxa_m3s_por_hora: 147, variacao_24h_m3s: -229 };
+  const r = p.ritmoRecente(d);
+  assert.match(p.projecao(passarela, 2381, p.ritmo24h(d), r), /^Subindo nas últimas horas/);
+  assert.match(p.projecao(passarela, 6000, p.ritmo24h(d), r), /^Subindo\. .*~14 h/);
+  assert.match(p.projecao(passarela, 6000, 900, p.ritmoRecente({ ...d, tendencia: "descendo", taxa_m3s_por_hora: -50 })), /descendo/);
+});
+
+test("cheia que comeca agora ja pede atencao, mesmo com 24 h em queda", () => {
+  const d = { vazao_m3s: 6000, medicao: new Date(agora).toISOString(), tendencia: "subindo", taxa_m3s_por_hora: 100, variacao_24h_m3s: -300 };
+  assert.strictEqual(p.estadoAtracao(passarela, 6000, p.ritmoAlerta(d), [], agora).chave, "atencao");
+  const [br, ar] = p.situacaoLados(d, [], agora);
+  assert.deepStrictEqual(br.grupos.map((g) => g.chave), ["atencao"]);
+  assert.strictEqual(ar.grupos[0].chave, "fechado");
+  assert.deepStrictEqual(p.situacaoLados({ ...d, medicao: new Date(agora - 864e5).toISOString() }, [], agora), []);
+});

@@ -184,6 +184,20 @@
     return null;
   }
 
+  // Ritmo das ultimas horas, em m3/s por dia: o mesmo sentido que a frase do topo mostra.
+  function ritmoRecente(d) {
+    if (d.taxa_m3s_por_hora == null || !["subindo", "descendo", "estavel"].includes(d.tendencia)) return null;
+    return d.tendencia === "estavel" ? 0 : d.taxa_m3s_por_hora * 24;
+  }
+  // Para o aviso de atencao vale o ritmo mais alto: uma cheia que comeca agora ainda nao aparece nas 24 h.
+  function ritmoAlerta(d) {
+    const r = ritmoRecente(d), dia = ritmo24h(d);
+    return r == null ? dia : dia == null ? r : Math.max(r, dia);
+  }
+
+  // Depois das 17h o parque ja esta fechando: os conselhos passam a ser para amanha.
+  const FIM_VISITA_H = 17;
+
   // Mensagem pronta para o WhatsApp, no idioma da pagina.
   function textoCompartilhar(d, url) {
     if (!d) return t("compartilhar.sem", { url });
@@ -271,16 +285,24 @@
 
   const hh = (h) => t("eixo.hora", { h });
 
-  function sugestaoDia(r, vazao) {
+  // O que ainda vai acontecer no dia, a partir da hora `desde`.
+  function janelasDesde(r, desde) {
+    const resto = r.todas.filter((x) => x.h >= Math.max(6, desde) && x.h <= 21);
+    return { raios: janela(resto, ehRaio), chuva: janela(resto, (x) => x.chuva >= 60 || x.cod >= 61) };
+  }
+
+  // desde: hora atual quando o dia e hoje; o que ja passou nao vira conselho.
+  function sugestaoDia(r, vazao, desde = 0) {
     const partes = [];
-    const raios = textoRaios("sug.raios.", r.todas.filter((x) => x.h >= 6 && x.h <= 21));
+    const resto = r.todas.filter((x) => x.h >= desde);
+    const raios = textoRaios("sug.raios.", resto.filter((x) => x.h >= 6 && x.h <= 21));
     if (raios) partes.push(raios.texto);
-    const manha = r.todas.some((x) => x.h >= 9 && x.h <= 12 && ehChuvoso(x));
-    const tarde = r.todas.some((x) => x.h >= 13 && x.h <= 18 && ehChuvoso(x));
+    const manha = resto.some((x) => x.h >= 9 && x.h <= 12 && ehChuvoso(x));
+    const tarde = resto.some((x) => x.h >= 13 && x.h <= 18 && ehChuvoso(x));
     partes.push(t(manha && tarde ? "sug.chuvaDia" : manha ? "sug.tarde" : tarde ? "sug.cedo" : "sug.firme"));
     if (vazao >= VAZAO_PASSARELA) partes.push(t("sug.vazaoAlta"));
-    if (r.sensMax >= 32) partes.push(t("sug.calor"));
-    if (r.uvMax >= 8) partes.push(t("sug.uv"));
+    if (resto.some((x) => x.h >= 9 && x.h <= 17 && x.sens >= 32)) partes.push(t("sug.calor"));
+    if (resto.some((x) => x.uv >= 8)) partes.push(t("sug.uv"));
     return partes.join(" ");
   }
 
@@ -357,8 +379,16 @@
     return horas < 48 ? t("tempo.h", { n: Math.max(1, Math.round(horas)) }) : t("tempo.dias", { n: num(horas / 24, 1) });
   }
 
-  function projecao(a, v, ritmo) {
+  // recente: ritmo das ultimas horas (ritmoRecente). Sem ele, vale o de 24 h.
+  function projecao(a, v, ritmo, recente) {
     const falta = a.limite - v;
+    if (recente != null) {
+      if (falta > 0 && recente > 0) {
+        const horas = (falta / recente) * 24;
+        return horas > 24 ? t("proj.subindoLonge") : t("proj.subindo", { t: tempoAte(horas) });
+      }
+      ritmo = recente;
+    }
     if (ritmo == null) return t("proj.semRitmo");
     if (falta <= 0) {
       if (ritmo >= 0) return t("proj.acimaSemQueda");
@@ -382,14 +412,27 @@
   const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 864e5);
 
   // Dias que o planejador oferece: de hoje ate o fim da previsao.
-  function datasPlanejador(om, hoje) {
-    return ((om && om.daily && om.daily.time) || []).filter((d) => d >= hoje);
+  // Com a hora atual, "hoje" sai da lista quando o parque ja esta fechando.
+  function datasPlanejador(om, hoje, horaAtual = 0) {
+    const datas = ((om && om.daily && om.daily.time) || []).filter((d) => d >= hoje);
+    return horaAtual >= FIM_VISITA_H && datas[0] === hoje && datas.length > 1 ? datas.slice(1) : datas;
   }
 
-  function climaDoDia(r) {
+  // Dia com a menor chance de chuva; no empate, sem raios. Nada a destacar quando sao todos iguais.
+  function diaMenosChuva(dias) {
+    if (dias.length < 2 || dias.every((d) => d.chuva === dias[0].chuva)) return -1;
+    let m = 0;
+    dias.forEach((d, i) => {
+      if (d.chuva < dias[m].chuva || (d.chuva === dias[m].chuva && dias[m].raio && !d.raio)) m = i;
+    });
+    return m;
+  }
+
+  function climaDoDia(r, desde = 0) {
     if (!r || !r.todas.length) return [{ nivel: "boa", fonte: "previsao", texto: t("plan.climaSem") }];
     const motivos = [];
-    const naVisita = r.todas.filter((x) => x.h >= 8 && x.h <= 17);
+    const naVisita = r.todas.filter((x) => x.h >= Math.max(8, desde) && x.h <= 17);
+    if (!naVisita.length) return motivos;
     const raios = textoRaios("plan.raios.", naVisita);
     // Trovoada fraca e isolada pede atencao; moderada ou forte, consultar o parque antes de sair.
     if (raios) motivos.push({ nivel: raios.nivel === "fraca" ? "atencao" : "consulte", fonte: "previsao", texto: raios.texto });
@@ -418,11 +461,12 @@
   }
 
   // Melhor horario do dia, pela previsao.
-  function dicaHorario(r) {
+  function dicaHorario(r, desde = 0) {
     if (!r || !r.todas.length) return null;
-    if (r.arcoIris) return t("plan.dicaArco", { ini: hh(r.arcoIris.ini), fim: hh(r.arcoIris.fim) });
-    const j = r.raios || r.chuva;
-    if (j && j.ini >= 12) return t("plan.dicaCedo", { h: hh(j.ini) });
+    if (r.arcoIris && r.arcoIris.fim > desde) return t("plan.dicaArco", { ini: hh(r.arcoIris.ini), fim: hh(r.arcoIris.fim) });
+    const resto = janelasDesde(r, desde);
+    const j = resto.raios || resto.chuva;
+    if (j && j.ini >= 12 && j.ini > desde + 1) return t("plan.dicaCedo", { h: hh(j.ini) });
     if (j && j.fim <= 13) return t("plan.dicaTarde", { h: hh(j.fim) });
     return null;
   }
@@ -451,20 +495,39 @@
     return motivos;
   }
 
+  // Resumo para o topo das paginas: cada lado do parque e o estado das suas passarelas, juntando as iguais.
+  // Leitura atrasada nao vira situacao.
+  function situacaoLados(d, relatos, agoraMs) {
+    if (!d || dadoAtrasado(atrasoMin(d.medicao, agoraMs))) return [];
+    return ["BR", "AR"].map((lado) => {
+      const grupos = [];
+      ATRACOES.filter((a) => a.lado === lado).forEach((a) => {
+        const e = estadoAtracao(a, d.vazao_m3s, ritmoAlerta(d), relatos, agoraMs);
+        const g = grupos.find((x) => x.rotulo === e.rotulo);
+        if (g) g.nomes.push(nomeAtracao(a).nome);
+        else grupos.push({ chave: e.chave, rotulo: e.rotulo, nomes: [nomeAtracao(a).nome] });
+      });
+      return { lado, titulo: t("plan.lado" + lado), grupos };
+    });
+  }
+
   // d: vazao.json; om: resposta do Open-Meteo; data e hoje: "AAAA-MM-DD"; horaAtual: hora local de agora.
   function planejarVisita(d, om, data, hoje, horaAtual, agoraMs, relatos) {
     const n = diasEntre(hoje, data);
     const ritmo = ritmo24h(d);
+    const recente = ritmoRecente(d);
+    // Horas subindo e 24 h caindo (ou o contrario): projetar qualquer um dos dois enganaria.
+    const virou = recente != null && ritmo != null && recente * ritmo < 0;
     const atrasado = dadoAtrasado(atrasoMin(d.medicao, agoraMs));
     const confianca = n === 0 ? "medida" : n <= HORIZONTE_RIO_DIAS ? "tendencia" : "incerta";
-    const vEst = n === 0 ? d.vazao_m3s : Math.max(0, Math.round(d.vazao_m3s + (ritmo || 0) * Math.min(n, HORIZONTE_RIO_DIAS)));
+    const vEst = n === 0 ? d.vazao_m3s : Math.max(0, Math.round(d.vazao_m3s + (virou ? 0 : ritmo || 0) * Math.min(n, HORIZONTE_RIO_DIAS)));
     // A situacao das atracoes e sempre calculada pela vazao, nunca informada pelo parque.
     const fonteRio = "estimativa";
 
     const rio = [];
     if (atrasado) rio.push({ nivel: "consulte", fonte: "ana", texto: t("plan.atrasado") });
     if (n === 0) rio.push({ nivel: "boa", fonte: "ana", texto: t("plan.rioAgora", { v: num(d.vazao_m3s), tend: fraseTendencia(d) }) });
-    else if (confianca === "tendencia") rio.push({ nivel: "boa", fonte: "estimativa", texto: t("plan.rioTend", { v: num(vEst) }) });
+    else if (confianca === "tendencia") rio.push({ nivel: "boa", fonte: "estimativa", texto: t(virou ? "plan.rioVirou" : "plan.rioTend", { v: num(vEst) }) });
     else rio.push({ nivel: "boa", fonte: "estimativa", texto: t("plan.rioIncerto", { v: num(d.vazao_m3s) }) });
     const chuvaAcima = d.montante && d.montante.chuva_24h_mm;
     if (n >= 1 && chuvaAcima != null && chuvaAcima >= 20)
@@ -472,17 +535,18 @@
 
     const temClima = om && om.hourly && (om.daily.time || []).includes(data);
     const r = temClima ? resumoClima(om, data, n === 0 ? horaAtual : -99) : null;
-    const clima = climaDoDia(r);
+    const desde = n === 0 ? horaAtual : 0;
+    const clima = climaDoDia(r, desde);
     // Relatos valem por poucas horas: so entram no plano de hoje.
     const relatosDia = n === 0 ? relatos || [] : [];
 
     const lados = {};
     ["BR", "AR"].forEach((lado) => {
-      const motivos = atracoesDoLado(lado, vEst, ritmo, relatosDia, agoraMs, fonteRio);
+      const motivos = atracoesDoLado(lado, vEst, ritmoAlerta(d), relatosDia, agoraMs, fonteRio);
       const nivel = [...rio, ...clima, ...motivos].reduce((m, x) => pior(m, x.nivel), "boa");
       lados[lado] = { nivel, rotulo: t("plan.nivel." + nivel), motivos, site: SITES_OFICIAIS[lado] };
     });
-    return { data, n, confianca, vEst, rio, clima, dica: dicaHorario(r), metricas: metricasVisita(r), lados };
+    return { data, n, confianca, vEst, rio, clima, dica: dicaHorario(r, desde), metricas: metricasVisita(r), lados };
   }
 
   function lerCSV(texto) {
@@ -549,6 +613,7 @@
     num, comSinal, nivel, manchete, fraseTendencia, atrasoMin, dadoAtrasado, alertaPassarela, eixoMax,
     dia, hora, formatarHora, horaLocal, textoAtraso, qualidade, piscinas, formatarVazao, ritmo24h, recorteSerie,
     estadoAtracao, projecao, lerCSV, lerRelatos, textoCompartilhar, linkWhatsApp, textoMarca, linkInscricao,
+    ritmoRecente, ritmoAlerta, situacaoLados, janelasDesde, diaMenosChuva, FIM_VISITA_H,
     URL_CLIMA, resumoClima, sugestaoDia, nivelUV, faseLua, textoMontante, previsaoCurta, mensagemTuristas,
     ehNatal, misturaAgua, aguaCritica, reguaMax, marcasRegua, linhasGrafico, PERIODOS, nomePeriodo, tituloPeriodo,
     planejarVisita, datasPlanejador, SITES_OFICIAIS,

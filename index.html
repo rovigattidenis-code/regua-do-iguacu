@@ -208,6 +208,10 @@
   h1 { font-size: clamp(2.5rem, 8.4vw, 5rem); line-height: 1.02; max-width: 13ch; text-wrap: balance; }
   .medida { margin: 20px 0 0; font-size: 1.25rem; font-weight: 500; }
   .tendencia { margin: 4px 0 0; color: var(--tinta-2); }
+  .agora-lados { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; line-height: 1.35; }
+  .agora-lados b, .agora-lados span { display: block; }
+  .agora-lados .acima, .agora-lados .fechado { color: var(--critico); font-weight: 600; }
+  .agora-lados .atencao { font-weight: 600; }
   .aviso {
     display: flex;
     gap: 10px;
@@ -475,6 +479,8 @@
   /* QR code: fica no fundo branco para a camera conseguir ler em qualquer tema. */
   .qr { display: flex; align-items: center; gap: 14px; margin-top: 20px; color: inherit; text-decoration: none; font-size: .875rem; line-height: 1.35; }
   .qr img { flex: none; padding: 6px; background: #fff; border-radius: 4px; }
+  /* Quem ja esta no celular nao precisa do QR code. */
+  @media (max-width: 719px) { .qr { display: none; } }
   .qr small { display: block; margin-top: 4px; color: var(--tinta-2); overflow-wrap: anywhere; }
   .grafico text.marca { font-size: 11px; fill: var(--tinta-2); opacity: .7; }
 
@@ -693,6 +699,7 @@
       <h1 id="manchete">Carregando a vazão do Iguaçu</h1>
       <p class="medida" id="medida"></p>
       <p class="tendencia" id="tendencia"></p>
+      <ul class="agora-lados" id="agora-lados"></ul>
       <div class="unidade" role="radiogroup" data-i18n-aria="unidade.aria" aria-label="Unidade">
         <label><input type="radio" name="unidade" value="m3" checked> m³/s</label>
         <label><input type="radio" name="unidade" value="ml"> <span data-i18n="un.ml">milhões de L/s</span></label>
@@ -1122,8 +1129,19 @@
 
   function desenharAtracoes() {
     const v = simulada == null ? dados.vazao_m3s : simulada;
-    const ritmo = P.ritmo24h(dados);
+    const ritmo = P.ritmoAlerta(dados);
+    const recente = P.ritmoRecente(dados);
     const base = simulada == null ? relatos : [];
+    const SINAL = { dentro: "●", atencao: "▲", acima: "■", fechado: "■" };
+    // Resumo do topo: sempre pela leitura real, mesmo durante a simulacao.
+    const topoLados = $("agora-lados");
+    topoLados.textContent = "";
+    P.situacaoLados(dados, relatos, Date.now()).forEach((l) => {
+      const li = h("li");
+      li.append(h("b", null, l.titulo));
+      l.grupos.forEach((g) => li.append(h("span", g.chave, SINAL[g.chave] + " " + (l.grupos.length > 1 ? g.nomes.join(", ") + ": " : "") + g.rotulo)));
+      topoLados.append(li);
+    });
     const caixa = $("atracoes");
     caixa.textContent = "";
     P.ATRACOES.forEach((a) => {
@@ -1140,7 +1158,7 @@
       bandeira.setAttribute("aria-label", t(a.lado === "AR" ? "rel.argentina" : "rel.brasil"));
       titulo.append(bandeira, nomes.nome);
       nome.append(titulo, h("span", "sub", nomes.sub));
-      const icone = { dentro: "●", atencao: "▲", acima: "■", fechado: "■" }[e.chave];
+      const icone = SINAL[e.chave];
       topo.append(nome, h("span", "estado-a " + e.chave, icone + " " + e.rotulo));
 
       const med = h("div", "medidor");
@@ -1156,7 +1174,9 @@
         h("span", null, t("atr.limite", { v: P.formatarVazao(a.limite, unidade) })),
         h("span", null, t(margem >= 0 ? "atr.margem" : "atr.excesso", { v: P.formatarVazao(Math.abs(margem), unidade) }))
       );
-      art.append(topo, med, nums, h("p", null, P.projecao(a, v, ritmo)));
+      // Passarela desmontada: margem e projecao nao dizem nada a quem vai visitar.
+      if (a.foraDeServico && e.chave === "fechado") art.append(topo);
+      else art.append(topo, med, nums, h("p", null, P.projecao(a, v, P.ritmo24h(dados), recente)));
       if (nomes.fora) art.append(h("p", null, nomes.fora));
 
       let nota = t("atr.fonte", { f: a.fonte.replace(/\.$/, "") });
@@ -1257,8 +1277,13 @@
     const v = dados.vazao_m3s;
     const agora = new Date();
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
-    const diaTexto = new Intl.DateTimeFormat(LOCALE[P.idioma()], { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "2-digit" }).format(agora);
-    $("pd-data").textContent = t("painel.hoje", { dia: diaTexto });
+    const horaAgora = P.horaLocal(agora.toISOString());
+    // Com o parque fechando, o painel passa a falar de amanha.
+    const alvo = P.datasPlanejador(clima, hoje, horaAgora)[0] || hoje;
+    const ehHoje = alvo === hoje;
+    const fmtDia = new Intl.DateTimeFormat(LOCALE[P.idioma()], { timeZone: "UTC", weekday: "long", day: "2-digit", month: "2-digit" });
+    const diaTexto = fmtDia.format(new Date(alvo + "T12:00:00Z"));
+    $("pd-data").textContent = ehHoje ? t("painel.hoje", { dia: diaTexto }) : t("plan.amanha") + ", " + diaTexto;
     $("pd-rio").textContent = P.formatarVazao(v, unidade);
     $("pd-rio").classList.toggle("critico", v >= P.VAZAO_PASSARELA);
     $("pd-rio-sub").textContent = P.fraseTendencia(dados);
@@ -1267,19 +1292,21 @@
     $("pd-erro").hidden = !erroClima;
     $("pd-erro").textContent = erroClima ? t("painel.erro") : "";
     if (!clima) return;
-    const r = P.resumoClima(clima, hoje, P.horaLocal(agora.toISOString()));
+    const r = P.resumoClima(clima, alvo, ehHoje ? horaAgora : -99);
+    const desde = ehHoje ? horaAgora : 0;
     if (!r.todas.length) return;
     $("pd-atualizado").textContent = t("painel.atualizado", { hora: P.hora((climaEm || agora).toISOString()) });
-    const sugestao = P.sugestaoDia(r, v);
+    const sugestao = P.sugestaoDia(r, v, desde);
     $("pd-sugestao").textContent = sugestao;
 
     $("pd-sens").textContent = Math.round(r.sensMax) + " °C";
     $("pd-sens-sub").textContent = t("painel.termometro", { v: Math.round(r.tempMax) + " °C" });
-    const jan = r.raios || r.chuva;
+    const resto = P.janelasDesde(r, desde);
+    const jan = resto.raios || resto.chuva;
     $("pd-chuva").textContent = jan
       ? t("painel.chuvaJanela", { ini: t("eixo.hora", { h: jan.ini }), fim: t("eixo.hora", { h: jan.fim }) })
       : t("painel.semChuva");
-    $("pd-chuva-sub").textContent = t(r.raios ? "painel.comRaios" : r.chuva ? "painel.chanceAlta" : "painel.semChuvaSub");
+    $("pd-chuva-sub").textContent = t(resto.raios ? "painel.comRaios" : resto.chuva ? "painel.chanceAlta" : "painel.semChuvaSub");
     $("pd-uv").textContent = P.nivelUV(r.uvMax);
     $("pd-uv-sub").textContent = t("painel.uvSub", { v: P.num(r.uvMax) });
 
@@ -1309,12 +1336,15 @@
     const det = $("pd-det");
     det.textContent = "";
     [
-      ["det.umidade", r.atual ? Math.round(r.atual.umidade) + "%" : "-"],
-      ["det.vento", r.atual ? Math.round(r.atual.vento) + " km/h" : "-"],
-      ["det.pressao", r.atual ? P.num(r.atual.pressao) + " hPa" : "-"],
+      // Valores deste momento: no painel de amanha nao fazem sentido.
+      ...(ehHoje ? [
+        ["det.umidade", r.atual ? Math.round(r.atual.umidade) + "%" : "-"],
+        ["det.vento", r.atual ? Math.round(r.atual.vento) + " km/h" : "-"],
+        ["det.pressao", r.atual ? P.num(r.atual.pressao) + " hPa" : "-"],
+      ] : []),
       ["det.nascer", r.nascer || "-"],
       ["det.por", r.por || "-"],
-      ["det.lua", t("lua." + P.faseLua(agora))],
+      ["det.lua", t("lua." + P.faseLua(new Date(alvo + "T15:00:00Z")))],
       ["det.altitude", r.altitude != null ? P.num(r.altitude) + " m" : "-"],
       ["det.chuvaDia", r.chuvaDia != null ? P.num(r.chuvaDia, 1) + " mm" : "-"],
     ].forEach(([k, val]) => {
@@ -1323,7 +1353,8 @@
       det.append(cartao);
     });
 
-    ultimoResumo = { r, diaTexto };
+    // O cartao de amanha traz a data junto da leitura, que e de hoje.
+    ultimoResumo = { r, diaTexto: ehHoje ? diaTexto : t("plan.amanha") + ", " + diaTexto, ehHoje };
   }
 
   // ---------- Planejador de visita ----------
@@ -1340,24 +1371,27 @@
     if (!dados) return;
     const agora = new Date();
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
-    const datas = clima ? P.datasPlanejador(clima, hoje) : [];
+    const horaAgora = P.horaLocal(agora.toISOString());
+    const datas = clima ? P.datasPlanejador(clima, hoje, horaAgora) : [];
+    const amanha = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(agora.getTime() + 864e5));
     if (!datas.length) datas.push(hoje);
-    // Depois das 17h o parque ja esta fechando: o planejador abre em amanha.
-    if (!dataEscolhida || !datas.includes(dataPlano)) dataPlano = P.horaLocal(agora.toISOString()) >= 17 && datas[1] ? datas[1] : datas[0];
+    // Depois das 17h a lista ja comeca em amanha.
+    if (!dataEscolhida || !datas.includes(dataPlano)) dataPlano = datas[0];
 
     const dias = $("plan-dias");
     dias.textContent = "";
-    datas.forEach((d, i) => {
+    datas.forEach((d, k) => {
+      const i = datas[0] === hoje ? k : k + 1;
       const b = h("button", "periodo");
       b.type = "button";
-      b.textContent = i === 0 ? t("plan.hoje") : i === 1 ? t("plan.amanha")
+      b.textContent = d === hoje ? t("plan.hoje") : d === amanha ? t("plan.amanha")
         : new Intl.DateTimeFormat(LOCALE[P.idioma()], { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(d + "T12:00:00Z"));
       b.setAttribute("aria-pressed", String(d === dataPlano));
       b.addEventListener("click", () => { dataPlano = d; dataEscolhida = true; evento("plano-dia-" + i); desenharPlanejador(); });
       dias.append(b);
     });
 
-    const plano = P.planejarVisita(dados, clima, dataPlano, hoje, P.horaLocal(agora.toISOString()), Date.now(), relatos);
+    const plano = P.planejarVisita(dados, clima, dataPlano, hoje, horaAgora, Date.now(), relatos);
     const resumo = $("plan-resumo");
     resumo.textContent = "";
     [["plan.rio", plano.rio], ["plan.tempo", plano.clima]].forEach(([k, lista]) => {
@@ -1397,9 +1431,11 @@
       titulo.innerHTML = BANDEIRAS[lado];
       titulo.append(document.createTextNode(t("plan.lado" + lado)));
       card.append(titulo, h("span", "plan-nivel " + L.nivel, L.rotulo));
-      // Os alertas do rio e do tempo tambem aparecem no lado, para o nivel sempre ter o motivo a vista.
+      // O motivo do nivel fica a vista no lado; o alerta de tempo, ja escrito acima, vira uma linha curta.
+      const piorTempo = ["consulte", "atencao"].find((n) => plano.clima.some((m) => m.nivel === n));
+      const tempo = piorTempo ? [{ nivel: piorTempo, fonte: "previsao", texto: t("plan.verTempo") }] : [];
       const ul = h("ul", "plan-motivos");
-      [...plano.rio, ...plano.clima].filter((m) => m.nivel !== "boa").concat(L.motivos).forEach((m) => ul.append(linhaMotivo(m)));
+      plano.rio.filter((m) => m.nivel !== "boa").concat(tempo, L.motivos).forEach((m) => ul.append(linhaMotivo(m)));
       card.append(ul);
       const site = h("a", "plan-site", t("plan.confirmar") + ": " + L.site.nome);
       site.href = L.site.url;
@@ -1448,7 +1484,7 @@
 
   async function gerarCard() {
     if (!dados || !ultimoResumo) return;
-    const { r, diaTexto } = ultimoResumo;
+    const { r, diaTexto, ehHoje } = ultimoResumo;
     const v = dados.vazao_m3s;
     await Promise.all(["600 90px 'Barlow Condensed'", "500 40px Barlow", "600 40px Barlow"].map((f) => document.fonts.load(f).catch(() => {})));
     // Desenha numa tela alta e depois corta na altura do conteudo, para nada ficar sobreposto.
@@ -1469,7 +1505,7 @@
     c.fillText(diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1), M, y);
     y += 100;
     c.fillStyle = "#e6edea"; c.font = "600 92px 'Barlow Condensed', sans-serif";
-    quebrarTexto(c, t("card.titulo"), 400).forEach((ln) => { c.fillText(ln, M, y); y += 96; });
+    quebrarTexto(c, t(ehHoje ? "card.titulo" : "card.tituloAmanha"), 400).forEach((ln) => { c.fillText(ln, M, y); y += 96; });
 
     // Painel escuro semitransparente por cima do tucano, para os numeros ficarem faceis de ler.
     y = Math.max(y + 40, 620);
@@ -1492,7 +1528,7 @@
     c.fillText(P.formatarVazao(v, "m3"), M - 20 + P_IN, yp);
     yp += 60;
     c.fillStyle = "#a9bdb6"; c.font = "500 40px Barlow, sans-serif";
-    c.fillText(t("card.leitura", { hora: P.hora(dados.medicao) }), M - 20 + P_IN, yp);
+    c.fillText(ehHoje ? t("card.leitura", { hora: P.hora(dados.medicao) }) : P.formatarHora(dados.medicao), M - 20 + P_IN, yp);
     yp += 80;
     c.fillStyle = "#e6edea"; c.font = "500 46px Barlow, sans-serif";
     itensClima.forEach((linhas) => linhas.forEach((ln, i) => { c.fillText(i ? "   " + ln : ln, M - 20 + P_IN, yp); yp += 62; }));

@@ -186,3 +186,30 @@ test("UV maximo e umidade no horario da visita", () => {
 test("sem previsao para o dia nao ha UV nem umidade", () => {
   assert.strictEqual(p.planejarVisita(rio(2000), previsao(), "2026-12-10", HOJE, 10, AGORA, []).metricas, null);
 });
+
+test("depois das 17h a lista comeca em amanha", () => {
+  assert.strictEqual(p.datasPlanejador(previsao(), HOJE, 16)[0], HOJE);
+  assert.strictEqual(p.datasPlanejador(previsao(), HOJE, 17)[0], "2026-11-21");
+});
+
+test("rio subindo agora e caindo em 24 h: amanha nao promete queda", () => {
+  const d = rio(2381, { tendencia: "subindo", taxa_m3s_por_hora: 147, variacao_24h_m3s: -229 });
+  const r = plano(d, null, "2026-11-21");
+  assert.strictEqual(r.vEst, 2381);
+  assert.match(r.rio[0].texto, /mudou de direção/);
+});
+
+test("hoje, o que ja passou nao vira conselho", () => {
+  const om = previsao((d, h) => (d === HOJE && h >= 9 && h <= 11 ? { chuva: 90, cod: 96, uv: 9 } : {}));
+  const r = p.resumoClima(om, HOJE, 14);
+  assert.match(p.sugestaoDia(r, 2000), /raios/);
+  assert.doesNotMatch(p.sugestaoDia(r, 2000, 14), /raios|sol forte/);
+  const tarde = p.planejarVisita(rio(2000), om, HOJE, HOJE, 14, AGORA, []);
+  assert.ok(tarde.clima.every((m) => m.nivel === "boa"));
+  assert.strictEqual(tarde.dica, null);
+});
+
+test("destaca o dia com menos chance de chuva", () => {
+  assert.strictEqual(p.diaMenosChuva([{ chuva: 70 }, { chuva: 51, raio: true }, { chuva: 51, raio: false }]), 2);
+  assert.strictEqual(p.diaMenosChuva([{ chuva: 10 }, { chuva: 10 }]), -1);
+});

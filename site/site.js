@@ -24,6 +24,7 @@
 
   // A escala da regua e fixa durante a simulacao; so uma cheia real maior que 18.000 a estica.
   const escala = () => P.reguaMax(dados ? dados.vazao_m3s : 0);
+  const SINAL = { dentro: "●", atencao: "▲", acima: "■", fechado: "■" };
   const DIREITA = ["pico", "circuitos", "garganta"]; // Argentina a direita, Brasil a esquerda.
 
   function desenharRio() {
@@ -60,6 +61,15 @@
       $("manchete").textContent = s(falhou ? "erro" : "carregando");
       $("medida").textContent = falhou ? s("erro.d") : "";
     }
+    // "Posso ir?": o estado de cada lado logo na primeira tela.
+    const lados = $("agora-lados");
+    lados.textContent = "";
+    P.situacaoLados(dados, [], Date.now()).forEach((l) => {
+      const li = el("li");
+      li.append(el("b", null, l.titulo));
+      l.grupos.forEach((g) => li.append(el("span", g.chave, SINAL[g.chave] + " " + (l.grupos.length > 1 ? g.nomes.join(", ") + ": " : "") + g.rotulo)));
+      lados.append(li);
+    });
     desenharNivel();
   }
 
@@ -185,9 +195,10 @@
           const v = dados.vazao_m3s;
           // Leitura velha nao vira situacao: melhor dizer que esta atrasada.
           if (!P.dadoAtrasado(P.atrasoMin(dados.medicao, Date.now())) || a.foraDeServico) {
-            const e = P.estadoAtracao(a, v, P.ritmo24h(dados), [], Date.now());
-            topo.append(el("span", "situacao " + e.chave, { dentro: "●", atencao: "▲", acima: "■", fechado: "■" }[e.chave] + " " + e.rotulo));
+            const e = P.estadoAtracao(a, v, P.ritmoAlerta(dados), [], Date.now());
+            topo.append(el("span", "situacao " + e.chave, SINAL[e.chave] + " " + e.rotulo));
           }
+          if (a.foraDeServico) { li.append(el("p", "miudo", nomes.fora)); ul.append(li); return; }
           const med = el("div", "medidor");
           med.setAttribute("role", "img");
           med.setAttribute("aria-label", P.t("atr.medidor", { p: Math.round((v / a.limite) * 100) }));
@@ -216,13 +227,15 @@
     $("dias-aviso").textContent = clima ? "" : s(falhouClima ? "prev.erro" : "prev.carregando");
     if (!clima) return;
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-    P.datasPlanejador(clima, hoje).forEach((data, n) => {
+    const amanha = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() + 864e5));
+    const dias = [];
+    P.datasPlanejador(clima, hoje, P.horaLocal(new Date().toISOString())).forEach((data) => {
       const visita = P.resumoClima(clima, data, -99).todas.filter((h) => h.h >= 8 && h.h <= 17);
       if (!visita.length) return;
       const chuva = Math.max(...visita.map((h) => h.chuva));
       const nuvens = visita.reduce((a, h) => a + h.nuvens, 0) / visita.length;
       const icone = visita.some((h) => h.cod >= 95) ? "raio" : chuva >= 50 ? "chuva" : nuvens >= 60 ? "nuvem" : "sol";
-      const nome = n < 2 ? P.t(n ? "plan.amanha" : "plan.hoje")
+      const nome = data === hoje || data === amanha ? P.t(data === hoje ? "plan.hoje" : "plan.amanha")
         : new Intl.DateTimeFormat(HTML_LANG[P.idioma()], { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(data + "T12:00:00Z"));
       const li = el("li");
       const ic = el("span");
@@ -232,7 +245,13 @@
       temp.append(el("small", null, Math.round(Math.min(...temps)) + "°"));
       li.append(el("span", "dia-n", nome), ic, temp, el("span", "chove", s("prev.chuva").replace("{n}", chuva)));
       ul.append(li);
+      dias.push({ li, chuva, raio: icone === "raio" });
     });
+    const melhor = dias[P.diaMenosChuva(dias)];
+    if (melhor) {
+      melhor.li.className = "melhor";
+      melhor.li.append(el("span", "selo", s("prev.melhor")));
+    }
   }
 
   function desenharPerguntas() {

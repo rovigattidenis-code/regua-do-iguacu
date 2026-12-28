@@ -152,6 +152,14 @@ h3 { font-size: 1.75rem; line-height: 1.1; }
 .lados { display: grid; gap: 48px 40px; margin-top: 28px; }
 .lados article { min-width: 0; }
 .lados article > img { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 20px; }
+/* Situacao de cada lado, na primeira tela. */
+.agora-lados { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font-size: 1.0625rem; line-height: 1.35; }
+.agora-lados b, .agora-lados span { display: block; }
+.agora-lados b { font-weight: 600; }
+.agora-lados .fechado, .agora-lados .acima { color: #ffb4a9; }
+.agora-lados .atencao { color: #ffd76a; }
+@media (min-width: 700px) { .agora-lados { grid-template-columns: auto auto; justify-content: start; gap: 8px 40px; } }
+
 .lados ul, .dias { list-style: none; padding: 0; }
 .lados li { padding-block: 16px; border-top: 1px solid var(--linha); margin-top: 16px; }
 .lados h3 + ul li + li { margin-top: 0; }
@@ -173,13 +181,19 @@ h3 { font-size: 1.75rem; line-height: 1.1; }
 .dias .temp { font: 600 1.375rem/1 "Barlow Condensed", Barlow, sans-serif; }
 .dias .temp small { font-weight: 400; font-size: 1.125rem; color: var(--tinta-2); }
 .dias .chove { font-size: 1rem; text-align: right; }
+.dias .melhor { padding-inline: 12px; margin-inline: -12px; border-radius: 8px; background: var(--tucano); color: #2b2100; }
+.dias .melhor .temp small, .dias .melhor .chove { color: inherit; }
+.dias .selo { grid-column: 1 / -1; margin-top: -8px; font-size: 1rem; font-weight: 600; }
 #previsao .botao { margin-top: 24px; }
 @media (max-width: 420px) { .dias li { grid-template-columns: 1fr 28px auto auto; gap: 10px; font-size: 1rem; } }
 @media (min-width: 860px) {
-  .dias { grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--linha); }
+  .dias { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--linha); }
   .dias li { grid-template-columns: 1fr; gap: 8px; padding: 16px 12px; border-bottom: 0; }
   .dias li + li { border-left: 1px solid var(--linha); }
   .dias .chove { text-align: left; }
+  .dias li { align-content: start; }
+  .dias .melhor { margin-inline: 0; }
+  .dias .selo { margin-top: 0; }
 }
 
 .novidades { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding-block: 32px; border-block: 2px solid var(--tinta); }
