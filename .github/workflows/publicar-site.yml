@@ -1,0 +1,47 @@
+name: Publicar site na HostGator
+
+# Monta o site e envia para reguadoiguacu.com.br por FTP, a cada mudanca no codigo.
+# A vazao nao passa por aqui: o site le o vazao.json direto do GitHub.
+#
+# Segredos (GitHub > Settings > Secrets and variables > Actions):
+#   FTP_SERVIDOR, FTP_USUARIO, FTP_SENHA
+# Use uma conta de FTP presa a pasta reguadoiguacu.com.br, para este robo nunca alcancar outros sites.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [vazao.json, ana_vazao.py, test_ana_vazao.py, ".github/workflows/atualizar-vazao.yml", ".github/workflows/lancar-manual.yml", ".github/workflows/diagnostico-rede.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Teste com erro impede a publicacao.
+      - run: node --test
+      - run: python montar_site.py
+
+      # So apaga no servidor o que este robo enviou; a pasta .well-known (cadeado) fica intacta.
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVIDOR }}
+          username: ${{ secrets.FTP_USUARIO }}
+          password: ${{ secrets.FTP_SENHA }}
+          protocol: ftps
+          local-dir: ./site-pronto/
+          server-dir: ./

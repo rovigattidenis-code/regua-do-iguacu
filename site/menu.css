@@ -1,0 +1,15 @@
+/* Menu do topo: igual na pagina inicial, na Regua e na privacidade. */
+.menu { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; font: 600 1.0625rem/1.2 Barlow, system-ui, sans-serif; }
+.menu::-webkit-scrollbar { display: none; }
+.menu a { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; color: #f4f8f6; text-decoration: none; white-space: nowrap; }
+.menu a:hover { background: #ffffff24; }
+.menu a:focus-visible { outline: 3px solid #f1c232; outline-offset: -3px; }
+.menu a[aria-current] { box-shadow: inset 0 0 0 2px #f4f8f6; }
+.menu a.menu-regua { background: #f1c232; color: #2b2100; }
+.barra-site { background: #13362d; color: #f4f8f6; }
+.barra-site > div { display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; max-width: 960px; margin: 0 auto; padding: 8px 16px; }
+.barra-site .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font: 600 1.5rem/1 "Barlow Condensed", Barlow, sans-serif; text-decoration: none; }
+.barra-site .marca img { border-radius: 8px; }
+.barra-site .menu { max-width: 100%; }
+@media (max-width: 759px) { .menu { margin-inline: -16px; padding-inline: 16px; } .barra-site .menu { max-width: calc(100% + 32px); } }
+@media print { .menu { display: none; } }

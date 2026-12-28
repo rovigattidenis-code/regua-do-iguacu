@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Régua do Iguaçu: como estão as Cataratas hoje</title>
+<meta name="description" content="Vazão do Rio Iguaçu ao vivo nas Cataratas, limites de cada passarela e previsão do tempo. Grátis e sem cadastro.">
+<link rel="canonical" href="https://reguadoiguacu.com.br/">
+<link rel="icon" href="regua/icone.svg" type="image/svg+xml">
+<link rel="icon" href="regua/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="regua/icone-180.png">
+<meta name="theme-color" content="#13362d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Régua do Iguaçu">
+<meta property="og:title" content="Como estão as Cataratas hoje?">
+<meta property="og:description" content="Vazão do Rio Iguaçu ao vivo, limites de cada passarela e previsão do tempo.">
+<meta property="og:url" content="https://reguadoiguacu.com.br/">
+<meta property="og:image" content="https://reguadoiguacu.com.br/regua/og-cataratas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+{{CABECA}}
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="rio" id="rio">
+  <img class="paisagem" src="fotos/cataratas-1600.webp" srcset="fotos/cataratas-900.webp 900w, fotos/cataratas-1600.webp 1600w" sizes="(max-width: 700px) 130vw, 100vw" width="1600" height="1200" alt="" fetchpriority="high">
+  <div class="topo largura">
+    <a class="marca" href="./"><img src="regua/icone.svg" alt="" width="36" height="36">Régua do Iguaçu</a>
+    {{MENU}}
+    {{IDIOMAS}}
+  </div>
+  <div class="resposta largura">
+    <h1 data-s="h1">Como estão as Cataratas hoje?</h1>
+    <p class="sub" data-s="sub"></p>
+    <div class="agora" aria-live="polite">
+      <p class="manchete" id="manchete" data-s="carregando">Buscando a vazão do rio</p>
+      <p class="medida" id="medida"></p>
+    </div>
+    <div class="acoes">
+      <a class="botao" href="regua/" data-s="abrir">Abrir a Régua ao vivo</a>
+      <a class="secundario" href="#previsao" data-s="ver.prev"></a>
+    </div>
+    <p class="gratis" data-s="gratis">Grátis e sem cadastro.</p>
+  </div>
+  <div class="cena" id="cena">
+    <div class="agua" id="agua"><div class="onda fundo"></div><div class="onda espuma"></div><div class="onda"></div></div>
+    <div class="largura eixo">
+      <div class="haste" id="haste">
+        <div class="fala" id="fala"><p id="fala-texto" role="status"></p><button type="button" id="voltar" data-p="sim.voltar" hidden></button></div>
+        <img class="tucano" src="fotos/tucano-regua.svg" alt="" width="124" height="140">
+        <div class="lamina" id="lamina" aria-hidden="true"></div>
+        <div class="placas" id="placas"></div>
+        <div class="boia" id="boia" role="slider" tabindex="0" aria-orientation="vertical" hidden></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="largura">
+  <section aria-labelledby="t-graf">
+    <h2 id="t-graf" data-s="graf.t"></h2>
+    <div class="semana">
+      <div class="grafico" id="grafico" role="img"></div>
+      <dl class="fatos">
+        <div><dt data-s="f.agora"></dt><dd id="f-agora" class="grande">–</dd></div>
+        <div><dt data-s="f.tend"></dt><dd id="f-tend">–</dd></div>
+        <div><dt data-s="f.cima"></dt><dd id="f-cima">–</dd></div>
+      </dl>
+    </div>
+    <a class="seguir" href="regua/" data-s="graf.link"></a>
+  </section>
+
+  <section id="passarelas" aria-labelledby="t-atr">
+    <h2 id="t-atr" data-s="atr.t"></h2>
+    <p class="apoio" data-s="atr.d"></p>
+    <div class="lados">
+      <article>
+        <img src="fotos/lado-brasileiro.webp" alt="" data-s-foto="foto.br" width="960" height="540" loading="lazy">
+        <h3 data-p="plan.ladoBR"></h3>
+        <ul id="lado-BR"></ul>
+      </article>
+      <article>
+        <img src="fotos/lado-argentino.webp" alt="" data-s-foto="foto.ar" width="960" height="540" loading="lazy">
+        <h3 data-p="plan.ladoAR"></h3>
+        <ul id="lado-AR"></ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="previsao" aria-labelledby="t-prev">
+    <h2 id="t-prev" data-s="prev.t"></h2>
+    <p class="apoio" data-s="prev.d"></p>
+    <ul class="dias" id="dias"></ul>
+    <p class="apoio" id="dias-aviso" role="status"></p>
+    <a class="botao" href="regua/#planejador" data-s="prev.link"></a>
+  </section>
+
+  <section class="novidades" aria-labelledby="t-nov">
+    <div>
+      <h2 id="t-nov" data-p="inscr.titulo"></h2>
+      <p data-p="inscr.texto"></p>
+      <p class="miudo" data-p="inscr.nota"></p>
+    </div>
+    <a class="botao" id="novidades" href="https://wa.me/5545998411964" target="_blank" rel="noopener" data-p="inscr.botao"></a>
+  </section>
+
+  <section aria-labelledby="t-faq">
+    <h2 id="t-faq" data-s="faq.t"></h2>
+    <div class="faq" id="faq"></div>
+  </section>
+
+  <section class="pro" id="empresas" aria-labelledby="t-pro">
+    <div>
+      <h2 id="t-pro" data-s="pro.t"></h2>
+      <p data-s="pro.d"></p>
+    </div>
+    <a class="botao" id="whats" href="https://wa.me/5545998411964" target="_blank" rel="noopener" data-s="pro.b"></a>
+  </section>
+
+  <section class="autor" aria-labelledby="t-autor">
+    <img class="foto" src="regua/foto-denis.jpg" alt="Denis Bonfin Rovigatti" width="96" height="96" loading="lazy">
+    <div>
+      <h2 id="t-autor" data-s="autor.t"></h2>
+      <p data-s="autor.d"></p>
+    </div>
+    <a href="regua/cadastur.jpg" target="_blank" rel="noopener"><img class="cadastur" src="regua/cadastur-mini.jpg" alt="Certificado Cadastur de guia de turismo" data-s-alt="credito.cadastur" width="144" height="96" loading="lazy"></a>
+  </section>
+</main>
+
+{{RODAPE}}
+
+<script src="regua/idiomas.js"></script>
+<script src="regua/painel.js"></script>
+<script src="textos-site.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

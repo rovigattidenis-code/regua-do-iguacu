@@ -1680,7 +1680,11 @@
 
   let pedidoInstalacao = null;
   const instalado = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (instalado()) $("atalho").hidden = true;
+  const pedido = new URLSearchParams(location.search);
+  const veioDoAntigo = pedido.has("mudou");
+  // O atalho antigo abre o site novo ainda como "aplicativo instalado", mas o novo nao esta instalado.
+  const noAtalhoAntigo = veioDoAntigo && instalado();
+  if (instalado() && !noAtalhoAntigo) $("atalho").hidden = true;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pedidoInstalacao = e; });
   window.addEventListener("appinstalled", () => {
     evento("atalho-criado");
@@ -1705,6 +1709,11 @@
       pedidoInstalacao.prompt();
       await pedidoInstalacao.userChoice;
       pedidoInstalacao = null;
+      return;
+    }
+    if (noAtalhoAntigo) {
+      $("dica-atalho").hidden = false;
+      $("dica-atalho").textContent = t(eIos() ? "atalho.antigoIos" : "atalho.antigo");
       return;
     }
     if (eIos()) { abrirGuiaIos(); return; }
@@ -1736,8 +1745,7 @@
   const horasGuardadas = Number(guardado("regua.horas"));
   if (P.PERIODOS.includes(horasGuardadas)) horas = horasGuardadas;
   // Quem veio do endereco antigo: mostra o aviso uma vez, traz o idioma escolhido la e limpa o link.
-  const pedido = new URLSearchParams(location.search);
-  if (pedido.has("mudou")) {
+  if (veioDoAntigo) {
     $("mudou").hidden = false;
     if (!guardado("regua.idioma") && P.IDIOMAS.includes(pedido.get("idioma"))) guardar("regua.idioma", pedido.get("idioma"));
     pedido.delete("mudou");

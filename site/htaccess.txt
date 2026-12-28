@@ -1,0 +1,31 @@
+# Regua do Iguacu: tudo leva a https://reguadoiguacu.com.br
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Deixa passar a renovacao automatica do certificado (cadeado).
+RewriteRule ^\.well-known/ - [L]
+RewriteCond %{HTTP_HOST} ^(www\.)?reguadoiguacu\.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.reguadoiguacu\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://reguadoiguacu.com.br/$1 [R=302,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{HTTP_HOST} ^reguadoiguacu\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://reguadoiguacu.com.br/$1 [R=302,L]
+</IfModule>
+
+<IfModule mod_mime.c>
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+AddCharset UTF-8 .html .js .css
+</IfModule>
+
+# O navegador confere se ha versao nova antes de usar a copia guardada.
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|js|css|webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+# Registro do envio automatico: nao precisa ser publico.
+<FilesMatch "^\.ftp-deploy">
+Require all denied
+</FilesMatch>
