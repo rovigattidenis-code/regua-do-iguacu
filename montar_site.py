@@ -50,6 +50,7 @@ def main():
     barra = ('<header class="barra-site"><div>\n  <a class="marca" href="../"><img src="icone.svg" alt="" width="36" height="36">Régua do Iguaçu</a>\n'
              + menu("../", "regua", "#atracoes", "#planejador").replace("data-p-aria=", "data-i18n-aria=").replace("data-p=", "data-i18n=") + "\n</div></header>\n")
     pagina = trocar(pagina, "<body>\n<main>", "<body>\n" + barra + "<main>")
+    pagina = trocar(pagina, "</body>", '<script src="../menu.js"></script>\n</body>')
     pagina = trocar(pagina, "</style>\n</head>", '</style>\n<link rel="stylesheet" href="../menu.css">\n</head>')
     # Escopo do site inteiro: no aplicativo instalado, o menu nao abre a barra do navegador.
     manifesto = SAIDA / "regua" / "manifest.webmanifest"
@@ -71,7 +72,7 @@ def main():
         h = h.replace("{{MENU}}", menu(raiz, "" if raiz else "inicio", raiz + "#passarelas", raiz + "#previsao"))
         assert "{{" not in h, origem
         (SAIDA / destino).write_text(h, encoding="utf-8", newline="\n")
-    for n in ("menu.css", "site.css", "site.js", "textos-site.js"):
+    for n in ("menu.css", "menu.js", "site.css", "site.js", "textos-site.js"):
         shutil.copy2(SITE / n, SAIDA / n)
     shutil.copytree(SITE / "fotos", SAIDA / "fotos")
     shutil.copy2(SITE / "htaccess.txt", SAIDA / ".htaccess")

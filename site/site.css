@@ -26,7 +26,7 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--tucano); outline-offset: 3px; }
 .largura { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
 
-.topo { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-block: 16px; }
+.topo { position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-block: 16px; }
 .marca { display: inline-flex; align-items: center; gap: 10px; font-size: 1.5rem; line-height: 1; text-decoration: none; min-height: 44px; }
 .marca img { border-radius: 8px; }
 .seletor {
@@ -61,7 +61,7 @@ a { color: inherit; }
 .botao:hover { background: #ffd24d; }
 
 /* Abertura: a foto vira a regua. A agua cobre a paisagem ate o nivel medido. */
-.rio { position: relative; isolation: isolate; overflow: hidden; background: var(--mata); color: #fff; }
+.rio { position: relative; z-index: 10; overflow: hidden; background: var(--mata); color: #fff; }
 .paisagem { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 .rio::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0b241ddb 0, #0b241d80 45%, #0b241d99 100%); }
 .resposta { position: relative; z-index: 2; padding-block: 24px 32px; }
@@ -208,7 +208,7 @@ h3 { font-size: 1.75rem; line-height: 1.1; }
 .rodape nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .rodape nav a { display: inline-flex; align-items: center; min-height: 44px; }
 
-.faixa { background: var(--mata); color: var(--claro); }
+.faixa { position: relative; z-index: 10; background: var(--mata); color: var(--claro); }
 .texto { display: block; padding-block: 48px 64px; }
 .texto h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1; }
 .texto h2 { margin-top: 40px; font-size: 1.75rem; }
