@@ -122,8 +122,8 @@
   .acoes-topo { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
   .selo { padding: 3px 8px; background: var(--alerta); color: var(--alerta-tinta); font-size: .875rem; font-weight: 600; }
   .atalho {
-    min-height: 36px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
     border: 1px solid var(--tinta);
     background: transparent;
     color: var(--tinta);
@@ -228,7 +228,7 @@
 
   /* A regua: o elemento que da identidade a pagina */
   .regua { min-width: 0; }
-  .regua-titulo { margin: 0 0 14px; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+  .regua-titulo { margin: 0 0 14px; font-size: .875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
   .regua-corpo { position: relative; height: 430px; }
   .regua .haste {
     position: absolute;
@@ -272,7 +272,7 @@
     position: absolute;
     left: 4px;
     z-index: 1;
-    font-size: .75rem;
+    font-size: .875rem;
     font-weight: 600;
     line-height: 1;
     color: var(--tinta);
@@ -308,23 +308,11 @@
   .pd-rotulo { font-size: .875rem; color: var(--tinta-2); }
   /* Compartilhar no topo da pagina */
   .acoes-compartilhar { margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .link-card { background: none; border: 0; padding: 4px 0; color: var(--tinta-2); text-decoration: underline; font: inherit; font-size: .875rem; cursor: pointer; }
+  .link-card { background: none; border: 0; min-height: 44px; padding: 4px 0; color: var(--tinta-2); text-decoration: underline; font: inherit; font-size: .9375rem; cursor: pointer; }
   #pd-card-msg { margin: 4px 0 0; }
-  /* Planejador de visita: titulo em faixa amarela para chamar atencao */
-  .plan-titulo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 12px;
-    padding: 14px 20px;
-    border-radius: 14px;
-    background: var(--alerta);
-    color: var(--alerta-tinta);
-    font: 700 2.375rem/1.05 "Barlow Condensed", Barlow, sans-serif;
-    box-shadow: 0 6px 18px rgba(241, 194, 50, .25);
-  }
-  .plan-titulo svg { flex: none; }
-  @media (max-width: 480px) { .plan-titulo { font-size: 2rem; padding: 12px 16px; } }
+  /* Planejador de visita: titulo grande, com o icone no amarelo dos avisos. Sem caixa, para nao parecer botao. */
+  .plan-titulo { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 700 2.375rem/1.05 "Barlow Condensed", Barlow, sans-serif; }
+  .plan-titulo svg { flex: none; width: 48px; height: 48px; padding: 8px; border-radius: 10px; background: var(--alerta); color: var(--alerta-tinta); }
   .plan-resumo { display: grid; gap: 8px; margin: 14px 0; }
   .plan-resumo p { margin: 0; }
   .plan-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -340,7 +328,7 @@
   .plan-motivos li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid var(--linha); }
   .plan-motivos li.atencao { border-left-color: var(--alerta); }
   .plan-motivos li.consulte { border-left-color: var(--critico); }
-  .plan-fonte { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-2); }
+  .plan-fonte { font-size: .875rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-2); }
   .plan-fonte.estimativa { color: var(--agua); font-weight: 700; }
   .plan-site { display: inline-block; margin-top: 14px; font-weight: 600; color: var(--tinta); }
   .pd-hora { font-size: .875rem; color: var(--tinta-2); }
@@ -361,10 +349,10 @@
   .pd-h { padding: 6px 1px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .pd-h svg { width: 24px; height: 24px; }
   .pd-h.arco { background: color-mix(in srgb, var(--agua-baixa) 28%, transparent); }
-  .pd-h.raio { background: color-mix(in srgb, var(--alerta) 45%, transparent); }
+  .pd-h.raio { background: color-mix(in srgb, var(--alerta) 28%, transparent); }
   /* Hora atual: contorno amarelo com o mesmo pulso do botao do card. */
   .pd-h.agora { outline: 2px solid var(--alerta); outline-offset: -2px; animation: chamar 2.8s ease-in-out infinite; }
-  .pd-agora { margin-top: 2px; padding: 0 6px; border-radius: 999px; background: var(--alerta); color: var(--alerta-tinta); font-size: .75rem; font-weight: 600; }
+  .pd-agora { margin-top: 2px; padding: 0 4px; border-radius: 999px; background: var(--alerta); color: var(--alerta-tinta); font-size: .875rem; font-weight: 600; }
   .pd-barra { width: 80%; height: 5px; border-radius: 3px; background: var(--linha); overflow: hidden; }
   .pd-barra i { display: block; height: 100%; background: #378add; }
   .pd-detalhes .pd-valor { font-size: 1.25rem; }
@@ -482,7 +470,7 @@
   /* Quem ja esta no celular nao precisa do QR code. */
   @media (max-width: 719px) { .qr { display: none; } }
   .qr small { display: block; margin-top: 4px; color: var(--tinta-2); overflow-wrap: anywhere; }
-  .grafico text.marca { font-size: 11px; fill: var(--tinta-2); opacity: .7; }
+  .grafico text.marca { font-size: 13px; fill: var(--tinta-2); }
 
   /* Impressao em papel ou PDF: tira os botoes e deixa o QR, a marca e os creditos. */
   @media print {
@@ -500,18 +488,19 @@
   .apoio-grafico { margin: 4px 0 12px; color: var(--tinta-2); max-width: 70ch; }
   .periodos { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
   .periodo {
-    min-height: 36px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
     border: 1px solid var(--linha);
     background: transparent;
     color: var(--tinta);
     font: 600 .9375rem Barlow, system-ui, sans-serif;
     cursor: pointer;
   }
+  @media (max-width: 480px) { .periodo { padding-inline: 9px; } }
   .periodo[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--nevoa); }
   .grafico { position: relative; }
   .grafico svg { display: block; width: 100%; touch-action: pan-y; }
-  .grafico text { font: 400 13px Barlow, system-ui, sans-serif; fill: var(--tinta-2); }
+  .grafico text { font: 400 14px Barlow, system-ui, sans-serif; fill: var(--tinta-2); }
   .grafico text.ref { fill: var(--tinta); font-weight: 600; paint-order: stroke; stroke: var(--nevoa); stroke-width: 4px; }
   .dica {
     position: absolute;
@@ -548,8 +537,8 @@
   th:last-child, td:last-child { text-align: right; padding-right: 0; }
 
   .unidade { display: inline-flex; gap: 16px; margin: 10px 0 0; font-size: .9375rem; color: var(--tinta-2); flex-wrap: wrap; }
-  .unidade label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 32px; }
-  .unidade input { accent-color: var(--agua); margin: 0; }
+  .unidade label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 44px; }
+  .unidade input { width: 20px; height: 20px; accent-color: var(--agua); margin: 0; }
   .registrar { align-self: flex-start; margin: 14px 0 0; font-weight: 600; }
   .registrar[hidden] { display: none; }
 
@@ -632,7 +621,7 @@
 
   .cabeca-relatos { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
   .filtro { display: inline-flex; gap: 14px; flex-wrap: wrap; color: var(--tinta-2); font-size: .9375rem; }
-  .filtro label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 32px; }
+  .filtro label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 44px; }
   .filtro input { accent-color: var(--agua); margin: 0; }
   .relatos { list-style: none; margin: 12px 0 0; padding: 0; border-top: 2px solid var(--tinta); }
   .relatos li { padding: 12px 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }

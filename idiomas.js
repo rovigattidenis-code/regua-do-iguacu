@@ -1229,7 +1229,7 @@
     "card.abrirWhats": "Ouvrir WhatsApp avec le résumé",
     "tur.site": "Consultez le site pour plus d'informations : {url}",
     "det.chuvaDia": "Pluie prévue",
-    "painel.agora": "maintenant",
+    "painel.agora": "actuel",
     "plan.titulo": "Préparez votre visite",
     "plan.apoio": "Choisissez le jour. La recommandation combine le débit du fleuve, la météo et l'état de chaque attraction, pour chaque côté du parc.",
     "plan.hoje": "Aujourd'hui",
