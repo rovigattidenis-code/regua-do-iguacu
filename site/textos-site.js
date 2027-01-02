@@ -40,7 +40,7 @@ window.TextosSite = {
     "pro.msg": "Olá! Vi o site da Régua do Iguaçu e quero saber mais sobre a versão para empresas.",
     "autor.t": "Feita por um guia de Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti é guia de turismo e engenheiro de controle e automação.",
-    "nav.regua": "Régua", "nav.priv": "Privacidade", "nav.contato": "WhatsApp",
+    "nav.regua": "Vazão Online", "nav.priv": "Privacidade", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Privacidade"],
       ["resumo", "Você usa a Régua do Iguaçu sem cadastro. Não usamos cookies e não vendemos dados."],
@@ -102,7 +102,7 @@ window.TextosSite = {
     "pro.msg": "Hello! I saw the Régua do Iguaçu website and would like to know more about the version for businesses.",
     "autor.t": "Made by a guide from Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti is a tour guide and a control and automation engineer.",
-    "nav.regua": "River gauge", "nav.priv": "Privacy", "nav.contato": "WhatsApp",
+    "nav.regua": "Live Flow", "nav.priv": "Privacy", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Privacy"],
       ["resumo", "You can use Régua do Iguaçu without signing up. We do not use cookies and we do not sell data."],
@@ -164,7 +164,7 @@ window.TextosSite = {
     "pro.msg": "¡Hola! Vi el sitio de la Régua do Iguaçu y quiero saber más sobre la versión para empresas.",
     "autor.t": "Hecha por un guía de Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti es guía de turismo e ingeniero en control y automatización.",
-    "nav.regua": "Regla del río", "nav.priv": "Privacidad", "nav.contato": "WhatsApp",
+    "nav.regua": "Caudal Online", "nav.priv": "Privacidad", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Privacidad"],
       ["resumo", "Puede usar la Régua do Iguaçu sin registrarse. No usamos cookies y no vendemos datos."],
@@ -226,7 +226,7 @@ window.TextosSite = {
     "pro.msg": "Bonjour ! J'ai vu le site Régua do Iguaçu et je voudrais en savoir plus sur la version pour les entreprises.",
     "autor.t": "Créée par un guide de Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti est guide touristique et ingénieur en contrôle et automatisation.",
-    "nav.regua": "Échelle du fleuve", "nav.priv": "Confidentialité", "nav.contato": "WhatsApp",
+    "nav.regua": "Débit live", "nav.priv": "Confidentialité", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Confidentialité"],
       ["resumo", "Vous utilisez la Régua do Iguaçu sans inscription. Nous n'utilisons pas de cookies et ne vendons pas de données."],
@@ -288,7 +288,7 @@ window.TextosSite = {
     "pro.msg": "Hallo! Ich habe die Website der Régua do Iguaçu gesehen und möchte mehr über die Version für Unternehmen erfahren.",
     "autor.t": "Von einem Reiseführer aus Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti ist Reiseführer und Ingenieur für Steuerungs- und Automatisierungstechnik.",
-    "nav.regua": "Flusspegel", "nav.priv": "Datenschutz", "nav.contato": "WhatsApp",
+    "nav.regua": "Live-Pegel", "nav.priv": "Datenschutz", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Datenschutz"],
       ["resumo", "Sie nutzen die Régua do Iguaçu ohne Anmeldung. Wir verwenden keine Cookies und verkaufen keine Daten."],
@@ -350,7 +350,7 @@ window.TextosSite = {
     "pro.msg": "Ciao! Ho visto il sito della Régua do Iguaçu e vorrei saperne di più sulla versione per le aziende.",
     "autor.t": "Creata da una guida di Foz do Iguaçu",
     "autor.d": "Denis Bonfin Rovigatti è guida turistica e ingegnere del controllo e dell'automazione.",
-    "nav.regua": "Asta del fiume", "nav.priv": "Privacy", "nav.contato": "WhatsApp",
+    "nav.regua": "Portata live", "nav.priv": "Privacy", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Privacy"],
       ["resumo", "Può usare la Régua do Iguaçu senza registrarsi. Non usiamo cookie e non vendiamo dati."],
@@ -412,7 +412,7 @@ window.TextosSite = {
     "pro.msg": "こんにちは。Régua do Iguaçu のサイトを見ました。法人向けの版について詳しく知りたいです。",
     "autor.t": "フォス・ド・イグアスのガイドが制作",
     "autor.d": "Denis Bonfin Rovigatti は観光ガイドで、制御・自動化エンジニアです。",
-    "nav.regua": "水位計", "nav.priv": "プライバシー", "nav.contato": "WhatsApp",
+    "nav.regua": "ライブ流量", "nav.priv": "プライバシー", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "プライバシー"],
       ["resumo", "Régua do Iguaçu は登録なしで利用できます。Cookie は使用せず、データの販売もしません。"],
@@ -474,7 +474,7 @@ window.TextosSite = {
     "pro.msg": "Здравствуйте! Я увидел(а) сайт Régua do Iguaçu и хочу узнать больше о версии для компаний.",
     "autor.t": "Создано гидом из Фос-ду-Игуасу",
     "autor.d": "Denis Bonfin Rovigatti: гид и инженер по системам управления и автоматизации.",
-    "nav.regua": "Шкала", "nav.priv": "Конфиденциальность", "nav.contato": "WhatsApp",
+    "nav.regua": "Река онлайн", "nav.priv": "Конфиденциальность", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "Конфиденциальность"],
       ["resumo", "Régua do Iguaçu можно пользоваться без регистрации. Мы не используем cookie и не продаём данные."],
@@ -536,7 +536,7 @@ window.TextosSite = {
     "pro.msg": "안녕하세요! Régua do Iguaçu 사이트를 보았습니다. 기업용 버전에 대해 더 알고 싶습니다.",
     "autor.t": "포스두이구아수의 가이드가 만들었습니다",
     "autor.d": "Denis Bonfin Rovigatti는 관광 가이드이자 제어·자동화 엔지니어입니다.",
-    "nav.regua": "수위계", "nav.priv": "개인정보 보호", "nav.contato": "WhatsApp",
+    "nav.regua": "실시간 유량", "nav.priv": "개인정보 보호", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "개인정보 보호"],
       ["resumo", "Régua do Iguaçu는 가입 없이 사용할 수 있습니다. 쿠키를 사용하지 않으며 데이터를 판매하지 않습니다."],
@@ -598,7 +598,7 @@ window.TextosSite = {
     "pro.msg": "您好！我看到了 Régua do Iguaçu 网站，想进一步了解企业版。",
     "autor.t": "由福斯杜伊瓜苏的导游制作",
     "autor.d": "Denis Bonfin Rovigatti 是导游，也是控制与自动化工程师。",
-    "nav.regua": "水位尺", "nav.priv": "隐私", "nav.contato": "WhatsApp",
+    "nav.regua": "实时流量", "nav.priv": "隐私", "nav.contato": "WhatsApp",
     politica: [
       ["h1", "隐私"],
       ["resumo", "使用 Régua do Iguaçu 无需注册。我们不使用 Cookie，也不出售数据。"],

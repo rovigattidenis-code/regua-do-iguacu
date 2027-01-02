@@ -9,12 +9,20 @@
 .barra-site .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font: 600 1.5rem/1 "Barlow Condensed", Barlow, sans-serif; text-decoration: none; }
 .barra-site .marca img { border-radius: 8px; }
 
+@keyframes chama-onda { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes chama-pulo { 0%, 60%, 100% { transform: none; } 12% { transform: scale(1.14); } 24% { transform: scale(.97); } 34% { transform: scale(1.05); } }
+
 @media (max-width: 999px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .menu { position: fixed; inset: auto 0 0; z-index: 10; justify-content: center; padding-bottom: env(safe-area-inset-bottom); background: #13362d; box-shadow: 0 -1px 0 #ffffff26, 0 -8px 24px #0b241d66; font-size: .875rem; }
   .menu a { position: relative; flex: 1 1 0; min-width: 0; max-width: 130px; height: 68px; flex-direction: column; justify-content: flex-end; gap: 5px; padding-bottom: 11px; }
   /* A Regua e o destino principal: botao redondo que sai da barra. */
   .menu .menu-regua svg { position: absolute; top: -20px; width: 56px; height: 56px; padding: 13px; border-radius: 50%; background: #f1c232; color: #2b2100; box-shadow: 0 0 0 5px #13362d; }
+  .menu .menu-regua { flex-grow: 1.35; }
+  /* Fora da Regua, o botao chama o clique: ondas saem dele e ele pulsa. */
+  .menu [data-chama]::before, .menu [data-chama]::after { content: ""; position: absolute; z-index: -1; top: -20px; left: calc(50% - 28px); width: 56px; height: 56px; border-radius: 50%; background: #f1c232; opacity: 0; animation: chama-onda 2.4s ease-out infinite; }
+  .menu [data-chama]::after { animation-delay: .5s; }
+  .menu [data-chama] svg { animation: chama-pulo 2.4s ease-in-out infinite; }
   /* Aviso de simulacao da Regua: fica acima da barra e do botao redondo. */
   .simulacao { bottom: calc(94px + env(safe-area-inset-bottom)); }
 }
@@ -24,4 +32,14 @@
   .menu a:hover { border-bottom-color: #ffffff80; }
   .menu a[aria-current] { border-bottom-color: #f1c232; }
 }
+@media (min-width: 1000px) {
+  /* No computador, vira um botao amarelo no menu. */
+  .menu [data-chama] { position: relative; padding: 0 18px; border: 0; border-radius: 22px; background: #f1c232; color: #2b2100; }
+  .menu [data-chama]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: #f1c232; animation: chama-borda 2.4s ease-out infinite; }
+  .menu [data-chama]:hover { background: #ffd75a; }
+  .menu { position: relative; z-index: 0; }
+}
+@keyframes chama-borda { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(1.18, 1.6); opacity: 0; } }
+@media (max-width: 359px) { .menu { font-size: .75rem; } }
+@media (prefers-reduced-motion: reduce) { .menu [data-chama]::before, .menu [data-chama]::after, .menu [data-chama] svg { animation: none; } }
 @media print { .menu { display: none; } body { padding-bottom: 0; } }

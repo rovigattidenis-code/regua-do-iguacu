@@ -24,7 +24,7 @@ def menu(raiz, aqui, atracoes, previsao):
     t = (SITE / "menu.html").read_text(encoding="utf-8").strip()
     for chave, valor in (("{{RAIZ}}./", raiz or "./"), ("{{RAIZ}}", raiz), ("{{ATRACOES}}", atracoes), ("{{PREVISAO}}", previsao),
                          ("{{A_INICIO}}", ' aria-current="page"' if aqui == "inicio" else ""),
-                         ("{{A_REGUA}}", ' aria-current="page"' if aqui == "regua" else "")):
+                         ("{{A_REGUA}}", ' aria-current="page"' if aqui == "regua" else " data-chama")):
         t = t.replace(chave, valor)
     return t
 
