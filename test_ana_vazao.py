@@ -57,6 +57,39 @@ class ResumoMontante(unittest.TestCase):
     def test_sem_itens_devolve_nada(self):
         self.assertIsNone(a.resumir_montante([]))
 
+    def test_guarda_as_vazoes_das_ultimas_48_horas_em_ordem(self):
+        r = a.resumir_montante([item(h, 0, 4000.0 + h) for h in reversed(range(0, 60))])
+        self.assertEqual(len(r["serie"]), 49)
+        self.assertEqual(r["serie"][0], {"t": "2026-11-20T11:00:00-03:00", "v": 4011.0})
+        self.assertEqual(r["serie"][-1], {"t": "2026-11-22T11:00:00-03:00", "v": 4059.0})
+
+    def test_horario_e_o_da_vazao_e_nao_o_da_ultima_linha_sem_vazao(self):
+        vazia = dict(item(3, 1.0), Vazao_Adotada=None)
+        r = a.resumir_montante([item(1, 0, 4000.0), item(2, 0, 4100.0), vazia])
+        self.assertEqual((r["vazao_m3s"], r["medicao"]), (4100.0, "2026-11-20T02:00:00-03:00"))
+        self.assertEqual(r["chuva_24h_mm"], 1.0)
+        self.assertEqual(len(r["serie"]), 2)
+
+    def test_so_chuva_mantem_o_horario_e_deixa_a_serie_vazia(self):
+        r = a.resumir_montante([dict(item(3, 1.0), Vazao_Adotada=None)])
+        self.assertEqual((r["vazao_m3s"], r["medicao"], r["serie"]), (None, "2026-11-20T03:00:00-03:00", []))
+
+
+class MaisAcima(unittest.TestCase):
+    AGORA = datetime(2026, 11, 20, 5, tzinfo=a.BRT)
+
+    def test_busca_as_duas_estacoes_com_o_nome_de_cada_uma(self):
+        with mock.patch.object(a, "obter_token", return_value="x"), \
+             mock.patch.object(a, "buscar_itens", return_value=[item(1, 0, 900.0)]) as b:
+            r = a.buscar_mais_acima(self.AGORA, "DIAS_30")
+        self.assertEqual([(m["estacao"], m["nome"]) for m in r], [("65973501", "Salto Caxias"), ("65960001", "Águas do Verê")])
+        self.assertEqual([c.args[3] for c in b.call_args_list], ["65973501", "65960001"])
+
+    def test_uma_fora_do_ar_nao_derruba_a_outra(self):
+        with mock.patch.object(a, "buscar_reserva", side_effect=[OSError("fora"), [item(1, 0, 900.0)]]), mock.patch("sys.stderr"):
+            r = a.buscar_mais_acima(self.AGORA, "RESERVA")
+        self.assertEqual([m["nome"] for m in r], ["Águas do Verê"])
+
 
 XML_RESERVA = b"""<?xml version="1.0" encoding="utf-8"?>
 <DataTable xmlns="http://MRCS/"><d:diffgram xmlns:d="urn:schemas-microsoft-com:xml-diffgram-v1"><DocumentElement xmlns="">

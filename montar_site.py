@@ -60,9 +60,10 @@ def main():
     # O link de privacidade so existe na versao com dominio, por isso o texto entra aqui.
     textos = SAIDA / "regua" / "idiomas.js"
     t = textos.read_text(encoding="utf-8")
-    nomes = iter(["Privacidade", "Privacy", "Privacidad", "Confidentialité", "Datenschutz", "Privacy"])
+    nomes = iter(["Privacidade", "Privacy", "Privacidad", "Confidentialité", "Datenschutz", "Privacy",
+                  "プライバシー", "Конфиденциальность", "개인정보 보호", "隐私"])
     t, n = re.subn(r'^(\s*)"privacidade": ', lambda m: f'{m[1]}"link.privacidade": "{next(nomes)}",{m[0]}', t, flags=re.M)
-    assert n == 6, n
+    assert n == 10, n
     textos.write_text(t, encoding="utf-8", newline="\n")
 
     for origem, destino, raiz in (("index.html", "index.html", ""), ("privacidade.html", "privacidade/index.html", "../")):

@@ -232,3 +232,9 @@ h3 { font-size: 1.75rem; line-height: 1.1; }
 .texto .resumo { font-size: 1.25rem; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .onda, .tucano { animation: none !important; } .agua, .boia { transition: none !important; } }
+
+/* Japones, chines e coreano: o titulo usa a largura toda e nao quebra no meio da palavra. */
+:lang(ja) :is(h1, h2), :lang(zh) :is(h1, h2) { max-width: none; word-break: auto-phrase; }
+:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+/* Em russo, Privacidade e uma palavra so, de 18 letras: a letra encolhe para caber no celular. */
+:lang(ru) .texto h1 { font-size: min(8.3vw, 3rem); }

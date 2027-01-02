@@ -4,15 +4,21 @@
   else raiz.Painel = fabrica(raiz.ReguaIdiomas);
 })(typeof self !== "undefined" ? self : this, function (TEXTOS) {
   // Referencias vindas da imprensa, do Parque e das concessionarias, nao sao limites oficiais da ANA.
+  // Unico lugar dos limites: a pagina inicial, a Regua, a tela dos hoteis e a das agencias leem daqui.
   const VAZAO_MEDIA = 1500;
   const VAZAO_PASSARELA = 8000;
+  const VAZAO_REABERTURA = 6800;
+  const VAZAO_GARGANTA = 7000;
+  const VAZAO_CIRCUITOS = 11000;
+  const VAZAO_CENICA = 350;
+  const VAZAO_PICO = 17700;
   const ATRASO_MAX_MIN = 180;
   const M3_POR_PISCINA = 2500;
   const VALIDADE_RELATO_H = 12;
   const FUSO = "America/Sao_Paulo";
 
-  const IDIOMAS = ["pt", "en", "es", "fr", "de", "it"];
-  const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-AR", fr: "fr-FR", de: "de-DE", it: "it-IT" };
+  const IDIOMAS = ["pt", "en", "es", "fr", "de", "it", "ja", "ru", "ko", "zh"];
+  const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-AR", fr: "fr-FR", de: "de-DE", it: "it-IT", ja: "ja-JP", ru: "ru-RU", ko: "ko-KR", zh: "zh-CN" };
   let lang = "pt";
 
   function definirIdioma(l) {
@@ -38,22 +44,22 @@
   // Para informar que uma atracao voltou a funcionar, apague o campo foraDeServico.
   // Nomes e descricoes ficam em idiomas.js (atr.<id>.nome e atr.<id>.sub).
   const ATRACOES = [
-    { id: "br-passarela", lado: "BR", limite: 8000, reabertura: 6800, fonte: "Urbia+Cataratas e ICMBio" },
-    { id: "ar-garganta", lado: "AR", limite: 7000, reabertura: null, fonte: "Iguazú Argentina S.A.", foraDeServico: true },
-    { id: "ar-superior", lado: "AR", limite: 11000, reabertura: null, fonte: "Parque Nacional Iguazú" },
-    { id: "ar-inferior", lado: "AR", limite: 11000, reabertura: null, fonte: "Parque Nacional Iguazú" },
+    { id: "br-passarela", lado: "BR", limite: VAZAO_PASSARELA, reabertura: VAZAO_REABERTURA, fonte: "Urbia+Cataratas e ICMBio" },
+    { id: "ar-garganta", lado: "AR", limite: VAZAO_GARGANTA, reabertura: null, fonte: "Iguazú Argentina S.A.", foraDeServico: true },
+    { id: "ar-superior", lado: "AR", limite: VAZAO_CIRCUITOS, reabertura: null, fonte: "Parque Nacional Iguazú" },
+    { id: "ar-inferior", lado: "AR", limite: VAZAO_CIRCUITOS, reabertura: null, fonte: "Parque Nacional Iguazú" },
   ];
 
   // Nomes e notas ficam em idiomas.js (ref.<id>.nome e ref.<id>.nota).
   const REFERENCIAS = [
-    { id: "cenico", v: 350, limite: false },
-    { id: "media", v: 1500, limite: false },
-    { id: "reabre", v: 6800, limite: false },
-    { id: "garganta", v: 7000, limite: true },
-    { id: "fecha", v: 8000, limite: true },
-    { id: "circuitos", v: 11000, limite: true },
+    { id: "cenico", v: VAZAO_CENICA, limite: false },
+    { id: "media", v: VAZAO_MEDIA, limite: false },
+    { id: "reabre", v: VAZAO_REABERTURA, limite: false },
+    { id: "garganta", v: VAZAO_GARGANTA, limite: true },
+    { id: "fecha", v: VAZAO_PASSARELA, limite: true },
+    { id: "circuitos", v: VAZAO_CIRCUITOS, limite: true },
     { id: "leitura1310", v: 13488, limite: false },
-    { id: "pico", v: 17700, limite: false },
+    { id: "pico", v: VAZAO_PICO, limite: false },
   ];
 
   const nomeAtracao = (a) => ({
@@ -122,23 +128,22 @@
   }
 
   // Regua: a agua vai do verde (0) ao barrento (1) entre o minimo cenico e 8.000; a partir dai fica vermelha.
-  const VAZAO_CENICA = 350;
   // Curva cubica: a agua continua verde na maior parte da escala e escurece perto de 8.000.
   const misturaAgua = (v) => Math.min(1, Math.max(0, (v - VAZAO_CENICA) / (VAZAO_PASSARELA - VAZAO_CENICA))) ** 3;
   const aguaCritica = (v) => v >= VAZAO_PASSARELA;
   const reguaMax = (v) => Math.max(18000, Math.ceil((v * 1.1) / 1000) * 1000);
   const MARCAS_REGUA = [
-    { id: "pico", v: 17700 }, { id: "circuitos", v: 11000 }, { id: "passarela", v: 8000 },
-    { id: "garganta", v: 7000 }, { id: "media", v: 1500 }, { id: "cenico", v: 350 },
+    { id: "pico", v: VAZAO_PICO }, { id: "circuitos", v: VAZAO_CIRCUITOS }, { id: "passarela", v: VAZAO_PASSARELA },
+    { id: "garganta", v: VAZAO_GARGANTA }, { id: "media", v: VAZAO_MEDIA }, { id: "cenico", v: VAZAO_CENICA },
   ];
   const marcasRegua = () => MARCAS_REGUA.map((m) => ({ ...m, nome: t("regua." + m.id) }));
 
   // Linhas tracejadas do grafico: a media e o limite de cada atracao.
   const LINHAS_GRAFICO = [
-    { id: "media", v: 1500, limite: false },
-    { id: "garganta", v: 7000, limite: true, abaixo: true },
-    { id: "passarela", v: 8000, limite: true },
-    { id: "circuitos", v: 11000, limite: true },
+    { id: "media", v: VAZAO_MEDIA, limite: false },
+    { id: "garganta", v: VAZAO_GARGANTA, limite: true, abaixo: true },
+    { id: "passarela", v: VAZAO_PASSARELA, limite: true },
+    { id: "circuitos", v: VAZAO_CIRCUITOS, limite: true },
   ];
   const linhasGrafico = () => LINHAS_GRAFICO.map((l) => ({ ...l, rotulo: t("graf." + l.id, { v: num(l.v) }) }));
 

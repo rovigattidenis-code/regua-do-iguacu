@@ -467,10 +467,16 @@
   /* QR code: fica no fundo branco para a camera conseguir ler em qualquer tema. */
   .qr { display: flex; align-items: center; gap: 14px; margin-top: 20px; color: inherit; text-decoration: none; font-size: .875rem; line-height: 1.35; }
   .qr img { flex: none; padding: 6px; background: #fff; border-radius: 4px; }
-  /* Quem ja esta no celular nao precisa do QR code. */
-  @media (max-width: 719px) { .qr { display: none; } }
+  /* No celular o QR fica maior, para outra pessoa ler direto da tela. */
+  @media (max-width: 719px) { .qr img { width: 160px; height: 160px; } }
   .qr small { display: block; margin-top: 4px; color: var(--tinta-2); overflow-wrap: anywhere; }
   .grafico text.marca { font-size: 13px; fill: var(--tinta-2); }
+
+  /* Celular bem estreito: nomes compridos da regua e do planejador cabem na tela. */
+  @media (max-width: 359px) { .regua .ref { font-size: .75rem; } .plan-titulo { font-size: 1.875rem; } }
+  /* Japones, chines e coreano: o titulo usa a largura toda e nao quebra no meio da palavra. */
+  :lang(ja) :is(h1, h2), :lang(zh) :is(h1, h2) { max-width: none; word-break: auto-phrase; }
+  :lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
 
   /* Impressao em papel ou PDF: tira os botoes e deixa o QR, a marca e os creditos. */
   @media print {
@@ -666,6 +672,10 @@
       <option value="fr" lang="fr">Français</option>
       <option value="de" lang="de">Deutsch</option>
       <option value="it" lang="it">Italiano</option>
+      <option value="ja" lang="ja">日本語</option>
+      <option value="ru" lang="ru">Русский</option>
+      <option value="ko" lang="ko">한국어</option>
+      <option value="zh" lang="zh-CN">中文</option>
     </select>
     </label>
   </nav>
@@ -877,7 +887,7 @@
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
   const INTERVALO_MS = 10 * 60 * 1000;
-  const LOCALE = { pt: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it" };
+  const LOCALE = { pt: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it", ja: "ja", ru: "ru", ko: "ko", zh: "zh-CN" };
   let dados = null;
   let reguaDesenhada = false;
   let unidade = "m3";
@@ -978,7 +988,7 @@
       r.append(h("b", null, P.num(m.v)), h("span", null, m.nome));
       corpo.append(r);
     });
-    raiz.append(corpo, h("p", "regua-legenda", t("regua.legenda")));
+    raiz.append(corpo, h("p", "regua-legenda", t("regua.legenda", { lim: P.num(P.VAZAO_PASSARELA) })));
 
     // A agua sobe so na primeira carga; nas atualizacoes seguintes ela ja aparece no nivel.
     agua.style.height = pct(v) + "%";
@@ -1460,11 +1470,18 @@
   let ultimoResumo = null;
 
   function quebrarTexto(ctx, texto, largura) {
-    const palavras = texto.split(" ");
+    // Japones e chines nao tem espaco entre as palavras: o navegador separa, e a pontuacao fica com a palavra anterior.
+    const semEspaco = /[\u3040-\u30ff\u4e00-\u9fff]/.test(texto);
+    const palavras = semEspaco ? [] : texto.split(" ");
+    const espaco = semEspaco ? "" : " ";
+    if (semEspaco) {
+      const partes = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(P.idioma(), { granularity: "word" }).segment(texto)].map((x) => x.segment) : [...texto];
+      partes.forEach((x) => { if (palavras.length && /^[\s\p{P}°%~]+$/u.test(x)) palavras[palavras.length - 1] += x; else palavras.push(x); });
+    }
     const linhas = [];
     let linha = "";
     palavras.forEach((p) => {
-      const teste = linha ? linha + " " + p : p;
+      const teste = linha ? linha + espaco + p : p;
       if (ctx.measureText(teste).width > largura && linha) { linhas.push(linha); linha = p; } else linha = teste;
     });
     if (linha) linhas.push(linha);

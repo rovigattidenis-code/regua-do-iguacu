@@ -3,7 +3,7 @@
   const P = window.Painel;
   const T = window.TextosSite;
   const DADOS = "https://rovigattidenis-code.github.io/regua-do-iguacu/vazao.json";
-  const HTML_LANG = { pt: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it" };
+  const HTML_LANG = { pt: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it", ja: "ja", ru: "ru", ko: "ko", zh: "zh-CN" };
   const $ = (id) => document.getElementById(id);
   const s = (k) => T[P.idioma()][k] || T.pt[k];
   let dados = null;

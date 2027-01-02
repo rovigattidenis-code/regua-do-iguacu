@@ -8,7 +8,7 @@ test.afterEach(() => p.definirIdioma("pt"));
 
 test("todo texto do portugues existe nos outros idiomas", () => {
   const chaves = Object.keys(textos.pt);
-  for (const lang of ["en", "es", "fr", "de", "it"]) {
+  for (const lang of ["en", "es", "fr", "de", "it", "ja", "ru", "ko", "zh"]) {
     const faltam = chaves.filter((k) => !(k in textos[lang]));
     assert.deepStrictEqual(faltam, [], "faltam em " + lang);
     const sobram = Object.keys(textos[lang]).filter((k) => !(k in textos.pt));
@@ -24,15 +24,19 @@ test("detectarIdioma usa o primeiro idioma conhecido do aparelho", () => {
   assert.strictEqual(p.detectarIdioma(["de-DE", "es-AR"]), "de");
   assert.strictEqual(p.detectarIdioma(["pt-PT"]), "pt");
   assert.strictEqual(p.detectarIdioma(["it-CH"]), "it");
+  assert.strictEqual(p.detectarIdioma(["zh-Hans-CN"]), "zh");
+  assert.strictEqual(p.detectarIdioma(["ja-JP"]), "ja");
+  assert.strictEqual(p.detectarIdioma(["ko-KR"]), "ko");
+  assert.strictEqual(p.detectarIdioma(["ru"]), "ru");
 });
 
 test("idioma desconhecido cai no ingles", () => {
-  assert.strictEqual(p.detectarIdioma(["zh-CN", "ja"]), "en");
+  assert.strictEqual(p.detectarIdioma(["pl-PL", "ar"]), "en");
   assert.strictEqual(p.detectarIdioma([]), "en");
 });
 
 test("definirIdioma ignora idioma que nao existe", () => {
-  assert.strictEqual(p.definirIdioma("ja"), "pt");
+  assert.strictEqual(p.definirIdioma("pl"), "pt");
   assert.strictEqual(p.idioma(), "pt");
 });
 

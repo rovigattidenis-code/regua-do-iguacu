@@ -57,6 +57,8 @@ TOKEN_TTL_MIN = int(os.environ.get("TOKEN_TTL_MIN", "50"))
 # Estacao rio acima: a chuva e a vazao de la ajudam a antecipar o que chega nas Cataratas.
 ESTACAO_MONTANTE = os.environ.get("ESTACAO_MONTANTE", "65987000")
 NOME_MONTANTE = os.environ.get("NOME_MONTANTE", "Porto Capanema")
+# Mais rio acima ainda: com elas a previsao chega a 24 h. Se faltarem, o resto segue normal.
+MAIS_ACIMA = {"65973501": "Salto Caxias", "65960001": "Águas do Verê"}
 # Servico publico da propria ANA, sem senha. So e usado quando o principal esta fora do ar.
 BASE_RESERVA = os.environ.get("ANA_BASE_RESERVA", "https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos")
 # Ultimo recurso: a mesma estacao na pagina publica de monitoramento da Copel.
@@ -307,10 +309,15 @@ def calcular(serie):
 
 
 HISTORICO_HORAS = 720  # 30 dias de leituras no grafico
+MONTANTE_HORAS = 48  # leituras guardadas da estacao rio acima
 
 
-def resumir_montante(itens):
-    """Chuva das ultimas 24 h e ultima vazao da estacao rio acima."""
+def resumir_montante(itens, estacao=None, nome=None):
+    """Chuva das ultimas 24 h, ultima vazao e vazoes recentes da estacao rio acima.
+
+    A agua de Porto Capanema leva cerca de 12 h ate as Cataratas: a serie permite prever
+    todas essas horas, e nao so a da ultima leitura.
+    """
     pontos = []
     for it in itens:
         bruto = it.get("Data_Hora_Medicao")
@@ -320,28 +327,36 @@ def resumir_montante(itens):
         pontos.append((t, numero(it.get("Chuva_Adotada")), numero(it.get("Vazao_Adotada"))))
     if not pontos:
         return None
-    pontos.sort()
+    pontos.sort(key=lambda p: p[0])
     ult = pontos[-1][0]
     chuva = sum(c for t, c, _ in pontos if c is not None and t > ult - timedelta(hours=24))
-    vazoes = [v for _, _, v in pontos if v is not None]
+    serie = mesclar_serie([], [{"t": t.isoformat(), "v": v} for t, _, v in pontos if v is not None], MONTANTE_HORAS)
     return {
-        "estacao": ESTACAO_MONTANTE,
-        "nome": NOME_MONTANTE,
+        "estacao": estacao or ESTACAO_MONTANTE,
+        "nome": nome or NOME_MONTANTE,
         "chuva_24h_mm": round(chuva, 1),
-        "vazao_m3s": vazoes[-1] if vazoes else None,
-        "medicao": ult.isoformat(),
+        "vazao_m3s": serie[-1]["v"] if serie else None,
+        # Horario da vazao acima: a ultima linha da ANA pode vir so com a chuva.
+        "medicao": serie[-1]["t"] if serie else ult.isoformat(),
+        "serie": serie,
     }
 
 
-def buscar_montante(agora, rng):
+def buscar_montante(agora, rng, estacao=None, nome=None):
+    estacao, nome = estacao or ESTACAO_MONTANTE, nome or NOME_MONTANTE
     # Se a estacao rio acima falhar, o painel so fica sem esse dado; a vazao das Cataratas segue normal.
     try:
         if rng in ("RESERVA", "COPEL"):
-            return resumir_montante(buscar_reserva(ESTACAO_MONTANTE, agora))
-        return resumir_montante(buscar_itens(obter_token(), "DIAS_2", agora.strftime("%Y-%m-%d"), ESTACAO_MONTANTE))
+            return resumir_montante(buscar_reserva(estacao, agora), estacao, nome)
+        return resumir_montante(buscar_itens(obter_token(), "DIAS_2", agora.strftime("%Y-%m-%d"), estacao), estacao, nome)
     except Exception as e:
-        print("Sem dados de %s: %s" % (NOME_MONTANTE, e), file=sys.stderr)
+        print("Sem dados de %s: %s" % (nome, e), file=sys.stderr)
         return None
+
+
+def buscar_mais_acima(agora, rng):
+    achadas = [buscar_montante(agora, rng, e, n) for e, n in MAIS_ACIMA.items()]
+    return [m for m in achadas if m]
 
 
 def mesclar_serie(antiga, nova, horas=HISTORICO_HORAS):
@@ -379,7 +394,7 @@ def main():
     if manual:
         print("Mantido o lancamento manual de %s: a fonte ainda nao tem leitura desse horario." % manual)
         return
-    gravar(serie, rng, agora, buscar_montante(agora, rng))
+    gravar(serie, rng, agora, buscar_montante(agora, rng), acima=buscar_mais_acima(agora, rng))
 
 
 def lancamento_manual_mais_novo(ultima_da_fonte):
@@ -425,7 +440,7 @@ def lancar_manual(vazao, quando=None, agora=None):
                          % max(pontos).strftime("%d/%m/%Y %H:%M"))
     pontos[t] = {"t": t, "v": float(vazao), "status": "", "cota": None, "atualizado": None}
     serie = [pontos[k] for k in sorted(pontos) if k <= t]
-    gravar(serie, "MANUAL", agora, anterior.get("montante"), qualidade="manual")
+    gravar(serie, "MANUAL", agora, anterior.get("montante"), qualidade="manual", acima=anterior.get("rio_acima"))
 
 
 def ler_vazao_digitada(texto):
@@ -442,7 +457,7 @@ def ler_vazao_digitada(texto):
         raise SystemExit("Vazao invalida: %r. Digite so o numero, por exemplo 6990." % texto)
 
 
-def gravar(serie, rng, agora, montante, qualidade=None):
+def gravar(serie, rng, agora, montante, qualidade=None, acima=None):
     ult, var24, taxa, janela_h, tend, qual = calcular(serie)
     qual = qualidade or qual
     saida = {
@@ -462,6 +477,7 @@ def gravar(serie, rng, agora, montante, qualidade=None):
         "gerado_em": agora.isoformat(timespec="seconds"),
         "atraso_min": int((agora - ult["t"]).total_seconds() // 60),
         "montante": montante,
+        "rio_acima": acima or [],
         "serie": mesclar_serie(serie_publicada(), [{"t": p["t"].isoformat(), "v": p["v"]} for p in serie]),
     }
     tmp = SAIDA.with_suffix(SAIDA.suffix + ".tmp")
